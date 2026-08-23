@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Stock Barang</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+html{
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+body{
+    margin:0;
+    background:#f4f6f8;
+    color:#1f2937;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+header{
+
+    background:#1f2937;
+
+    color:white;
+
+    padding:30px 20px;
+
+    text-align:center;
+
+}
+
+header h1{
+
+    margin:0;
+
+    font-size:34px;
+
+}
+
+header p{
+
+    margin:8px 0 0;
+
+    color:#d1d5db;
+
+    font-size:18px;
+
+}
+
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.container{
+
+    width:94%;
+
+    max-width:1400px;
+
+    margin:25px auto 50px;
+
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search-box{
+
+    background:white;
+
+    padding:18px;
+
+    border-radius:16px;
+
+    margin-bottom:20px;
+
+    box-shadow:
+        0 4px 15px
+        rgba(0,0,0,.07);
+
+}
+
+.search-box input{
+
+    width:100%;
+
+    padding:16px;
+
+    border:
+        1px solid
+        #cbd5e1;
+
+    border-radius:10px;
+
+    font-size:18px;
+
+    outline:none;
+
+}
+
+.search-box input:focus{
+
+    border-color:#2563eb;
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+.stats{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:15px;
+
+    margin-bottom:20px;
+
+}
+
+.stat{
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    box-shadow:
+        0 4px 15px
+        rgba(0,0,0,.06);
+
+}
+
+.stat-title{
+
+    color:#64748b;
+
+    font-size:17px;
+
+}
+
+.stat-value{
+
+    margin-top:8px;
+
+    font-size:34px;
+
+    font-weight:bold;
+
+}
+
+.stat-ok{
+
+    border-left:
+        5px solid
+        #15803d;
+
+}
+
+.stat-low{
+
+    border-left:
+        5px solid
+        #d97706;
+
+}
+
+.stat-empty{
+
+    border-left:
+        5px solid
+        #dc2626;
+
+}
+
+.stat-total{
+
+    border-left:
+        5px solid
+        #2563eb;
+
+}
+
+
+/* =====================================================
+   ACTION BAR
+===================================================== */
+
+.action-bar{
+
+    display:flex;
+
+    justify-content:
+        space-between;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-bottom:20px;
+
+}
+
+.action-bar h2{
+
+    margin:0;
+
+}
+
+.btn{
+
+    border:0;
+
+    border-radius:9px;
+
+    padding:
+        12px
+        17px;
+
+    font-size:15px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+.btn-primary{
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+.btn-primary:hover{
+
+    background:#1d4ed8;
+
+}
+
+.btn-edit{
+
+    background:#475569;
+
+    color:white;
+
+}
+
+.btn-delete{
+
+    background:#dc2626;
+
+    color:white;
+
+}
+
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.table-wrap{
+
+    background:white;
+
+    border-radius:16px;
+
+    overflow:auto;
+
+    box-shadow:
+        0 4px 15px
+        rgba(0,0,0,.07);
+
+}
+
+table{
+
+    width:100%;
+
+    border-collapse:
+        collapse;
+
+    min-width:850px;
+
+}
+
+th{
+
+    background:#374151;
+
+    color:white;
+
+    padding:15px;
+
+    text-align:left;
+
+}
+
+td{
+
+    padding:14px;
+
+    border-bottom:
+        1px solid
+        #e5e7eb;
+
+}
+
+.status{
+
+    font-weight:bold;
+
+}
+
+.status-ok{
+
+    color:#15803d;
+
+}
+
+.status-low{
+
+    color:#d97706;
+
+}
+
+.status-empty{
+
+    color:#dc2626;
+
+}
+
+.actions{
+
+    display:flex;
+
+    gap:6px;
+
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.modal{
+
+    display:none;
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:1000;
+
+    background:
+        rgba(0,0,0,.5);
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:15px;
+
+}
+
+.modal.show{
+
+    display:flex;
+
+}
+
+.modal-card{
+
+    width:
+        min(500px,100%);
+
+    max-height:90vh;
+
+    overflow:auto;
+
+    background:white;
+
+    border-radius:16px;
+
+    padding:25px;
+
+}
+
+.modal-card h2{
+
+    margin-top:0;
+
+}
+
+.form-group{
+
+    margin-bottom:15px;
+
+}
+
+.form-group label{
+
+    display:block;
+
+    margin-bottom:6px;
+
+    font-weight:bold;
+
+}
+
+.form-group input{
+
+    width:100%;
+
+    padding:12px;
+
+    border:
+        1px solid
+        #cbd5e1;
+
+    border-radius:8px;
+
+    font-size:16px;
+
+    outline:none;
+
+}
+
+.form-group input:focus{
+
+    border-color:#2563eb;
+
+}
+
+.modal-actions{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:10px;
+
+    margin-top:20px;
+
+}
+
+.btn-light{
+
+    background:#e5e7eb;
+
+    color:#111827;
+
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.message{
+
+    position:fixed;
+
+    left:50%;
+
+    bottom:20px;
+
+    transform:
+        translateX(-50%);
+
+    z-index:2000;
+
+    padding:
+        13px 20px;
+
+    border-radius:9px;
+
+    color:white;
+
+    display:none;
+
+    max-width:90%;
+
+    text-align:center;
+
+    font-weight:bold;
+
+}
+
+.message.show{
+
+    display:block;
+
+}
+
+.message.ok{
+
+    background:#15803d;
+
+}
+
+.message.error{
+
+    background:#b91c1c;
+
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.loading{
+
+    text-align:center;
+
+    padding:30px;
+
+    color:#64748b;
+
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer{
+
+    text-align:center;
+
+    color:#6b7280;
+
+    padding:25px;
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media(max-width:900px){
+
+    .stats{
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+    }
+
+}
+
+
+@media(max-width:600px){
+
+    header h1{
+
+        font-size:28px;
+
+    }
+
+    header p{
+
+        font-size:16px;
+
+    }
+
+    .stats{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .action-bar{
+
+        flex-direction:
+            column;
+
+        align-items:
+            stretch;
+
+    }
+
+    .action-bar .btn{
+
+        width:100%;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header>
+
+    <h1>
+        STOCK SPAREPART
+    </h1>
+
+    <p>
+        Database Sparepart &amp; Inventory
+    </p>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="container">
+
+
+<!-- SEARCH -->
+
+<section class="search-box">
+
+    <input
+        id="searchInput"
+        type="search"
+        placeholder="Cari kode, nama atau lokasi sparepart...">
+
+</section>
+
+
+<!-- DASHBOARD -->
+
+<section class="stats">
+
+
+    <div class="stat stat-total">
+
+        <div class="stat-title">
+            Total Sparepart
+        </div>
+
+        <div
+            class="stat-value"
+            id="totalItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="stat stat-ok">
+
+        <div class="stat-title">
+            Stock OK
+        </div>
+
+        <div
+            class="stat-value"
+            id="okItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="stat stat-low">
+
+        <div class="stat-title">
+            Stock LOW
+        </div>
+
+        <div
+            class="stat-value"
+            id="lowItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="stat stat-empty">
+
+        <div class="stat-title">
+            Stock HABIS
+        </div>
+
+        <div
+            class="stat-value"
+            id="emptyItems">
+
+            0
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ACTION -->
+
+<section class="action-bar">
+
+    <h2>
+        Data Sparepart
+    </h2>
+
+    <button
+        class="btn btn-primary"
+        id="addButton">
+
+        + Tambah Sparepart
+
+    </button>
+
+</section>
+
+
+<!-- TABLE -->
+
+<section class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Kode</th>
+
+<th>Nama Sparepart</th>
+
+<th>Lokasi</th>
+
+<th>Stock</th>
+
+<th>Min. Stock</th>
+
+<th>Status</th>
+
+<th>Aksi</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="stockBody">
+
+<tr>
+
+<td
+    colspan="7"
+    class="loading">
+
+    Memuat data...
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+
+</main>
+
+
+<footer>
+
+    Created by : Nugroho Kunto Aji
+
+</footer>
+
+
+<!-- =====================================================
+     MODAL TAMBAH / EDIT
+===================================================== -->
+
+<div
+    class="modal"
+    id="itemModal">
+
+
+<div class="modal-card">
+
+
+<h2 id="modalTitle">
+
+    Tambah Sparepart
+
+</h2>
+
+
+<div class="form-group">
+
+<label>
+    Kode Sparepart
+</label>
+
+<input
+    id="itemCode"
+    type="text"
+    placeholder="Contoh: BRG001">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+    Nama Sparepart
+</label>
+
+<input
+    id="itemName"
+    type="text"
+    placeholder="Nama sparepart">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+    Lokasi
+</label>
+
+<input
+    id="itemLocation"
+    type="text"
+    placeholder="Contoh: Rak A01">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+    Stock
+</label>
+
+<input
+    id="itemStock"
+    type="number"
+    min="0"
+    value="0">
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+    Minimum Stock
+</label>
+
+<input
+    id="itemMinStock"
+    type="number"
+    min="0"
+    value="0">
+
+</div>
+
+
+<div class="modal-actions">
+
+
+<button
+    class="btn btn-light"
+    id="cancelButton">
+
+    Batal
+
+</button>
+
+
+<button
+    class="btn btn-primary"
+    id="saveButton">
+
+    Simpan
+
+</button>
+
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     MESSAGE
+===================================================== -->
+
+<div
+    class="message"
+    id="message">
+
+</div>
+
+
+<!-- =====================================================
+     FIREBASE
+===================================================== -->
+
+<script type="module">
+
+import {
+    initializeApp
+}
+from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy
+}
+from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+/* =====================================================
+   FIREBASE CONFIG
+===================================================== */
+
+const firebaseConfig = {
+
+    apiKey:
+        "AIzaSyBoiMwWZSrpvBbS4pCoFwpQ6PYXnqldCr4",
+
+    authDomain:
+        "stock-barang-0001.firebaseapp.com",
+
+    projectId:
+        "stock-barang-0001",
+
+    storageBucket:
+        "stock-barang-0001.firebasestorage.app",
+
+    messagingSenderId:
+        "498765128466",
+
+    appId:
+        "1:498765128466:web:0bcaa98e5b832a152109cb"
+
+};
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+const app =
+    initializeApp(
+        firebaseConfig
+    );
+
+
+const db =
+    getFirestore(app);
+
+
+/* =====================================================
+   COLLECTION
+===================================================== */
+
+const stockCollection =
+    collection(
+        db,
+        "spareparts"
+    );
+
+
+/* =====================================================
+   ELEMENT
+===================================================== */
+
+const stockBody =
+    document.getElementById(
+        "stockBody"
+    );
+
+
+const searchInput =
+    document.getElementById(
+        "searchInput"
+    );
+
+
+const totalItems =
+    document.getElementById(
+        "totalItems"
+    );
+
+
+const okItems =
+    document.getElementById(
+        "okItems"
+    );
+
+
+const lowItems =
+    document.getElementById(
+        "lowItems"
+    );
+
+
+const emptyItems =
+    document.getElementById(
+        "emptyItems"
+    );
+
+
+const itemModal =
+    document.getElementById(
+        "itemModal"
+    );
+
+
+const modalTitle =
+    document.getElementById(
+        "modalTitle"
+    );
+
+
+const itemCode =
+    document.getElementById(
+        "itemCode"
+    );
+
+
+const itemName =
+    document.getElementById(
+        "itemName"
+    );
+
+
+const itemLocation =
+    document.getElementById(
+        "itemLocation"
+    );
+
+
+const itemStock =
+    document.getElementById(
+        "itemStock"
+    );
+
+
+const itemMinStock =
+    document.getElementById(
+        "itemMinStock"
+    );
+
+
+const addButton =
+    document.getElementById(
+        "addButton"
+    );
+
+
+const saveButton =
+    document.getElementById(
+        "saveButton"
+    );
+
+
+const cancelButton =
+    document.getElementById(
+        "cancelButton"
+    );
+
+
+const message =
+    document.getElementById(
+        "message"
+    );
+
+
+/* =====================================================
+   DATA
+===================================================== */
+
+let allItems = [];
+
+let editingId = null;
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+function showMessage(
+    text,
+    type = "ok"
+){
+
+    message.textContent =
+        text;
+
+    message.className =
+        "message show " +
+        type;
+
+
+    setTimeout(
+        () => {
+
+            message.className =
+                "message";
+
+        },
+        2500
+    );
+
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+function getStatus(
+    stock,
+    minStock
+){
+
+    stock =
+        Number(stock);
+
+    minStock =
+        Number(minStock);
+
+
+    if(stock <= 0){
+
+        return {
+            text:"HABIS",
+            className:"status-empty"
+        };
+
+    }
+
+
+    if(stock <= minStock){
+
+        return {
+            text:"LOW",
+            className:"status-low"
+        };
+
+    }
+
+
+    return {
+        text:"OK",
+        className:"status-ok"
+    };
+
+}
+
+
+/* =====================================================
+   RENDER
+===================================================== */
+
+function renderItems(){
+
+    const keyword =
+        searchInput.value
+        .trim()
+        .toLowerCase();
+
+
+    const filtered =
+        allItems.filter(
+            item => {
+
+                return (
+
+                    String(
+                        item.code || ""
+                    )
+                    .toLowerCase()
+                    .includes(keyword)
+
+                    ||
+
+                    String(
+                        item.name || ""
+                    )
+                    .toLowerCase()
+                    .includes(keyword)
+
+                    ||
+
+                    String(
+                        item.location || ""
+                    )
+                    .toLowerCase()
+                    .includes(keyword)
+
+                );
+
+            }
+        );
+
+
+    stockBody.innerHTML = "";
+
+
+    if(filtered.length === 0){
+
+        stockBody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    style="
+                    text-align:center;
+                    padding:30px">
+
+                    Tidak ada data sparepart.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        updateDashboard(
+            filtered
+        );
+
+        return;
+
+    }
+
+
+    filtered.forEach(
+        item => {
+
+            const status =
+                getStatus(
+                    item.stock,
+                    item.minStock
+                );
+
+
+            const tr =
+                document.createElement(
+                    "tr"
+                );
+
+
+            tr.innerHTML = `
+
+                <td>
+                    <strong>
+                        ${escapeHtml(item.code)}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHtml(item.name)}
+                </td>
+
+                <td>
+                    ${escapeHtml(item.location)}
+                </td>
+
+                <td>
+                    ${Number(item.stock)}
+                </td>
+
+                <td>
+                    ${Number(item.minStock)}
+                </td>
+
+                <td class="status ${status.className}">
+                    ${status.text}
+                </td>
+
+                <td>
+
+                    <div class="actions">
+
+                        <button
+                            class="btn btn-edit"
+                            data-action="edit"
+                            data-id="${item.id}">
+
+                            Edit
+
+                        </button>
+
+                        <button
+                            class="btn btn-delete"
+                            data-action="delete"
+                            data-id="${item.id}">
+
+                            Hapus
+
+                        </button>
+
+                    </div>
+
+                </td>
+
+            `;
+
+
+            stockBody.appendChild(
+                tr
+            );
+
+        }
+    );
+
+
+    updateDashboard(
+        allItems
+    );
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function updateDashboard(
+    items
+){
+
+    let ok = 0;
+
+    let low = 0;
+
+    let empty = 0;
+
+
+    items.forEach(
+        item => {
+
+            const status =
+                getStatus(
+                    item.stock,
+                    item.minStock
+                );
+
+
+            if(
+                status.text ===
+                "OK"
+            ){
+
+                ok++;
+
+            }
+            else if(
+                status.text ===
+                "LOW"
+            ){
+
+                low++;
+
+            }
+            else{
+
+                empty++;
+
+            }
+
+        }
+    );
+
+
+    totalItems.textContent =
+        allItems.length;
+
+    okItems.textContent =
+        ok;
+
+    lowItems.textContent =
+        low;
+
+    emptyItems.textContent =
+        empty;
+
+}
+
+
+/* =====================================================
+   ESCAPE HTML
+===================================================== */
+
+function escapeHtml(
+    value
+){
+
+    return String(
+        value ?? ""
+    )
+    .replace(
+        /&/g,
+        "&amp;"
+    )
+    .replace(
+        /</g,
+        "&lt;"
+    )
+    .replace(
+        />/g,
+        "&gt;"
+    )
+    .replace(
+        /"/g,
+        "&quot;"
+    )
+    .replace(
+        /'/g,
+        "&#039;"
+    );
+
+}
+
+
+/* =====================================================
+   FIRESTORE REALTIME
+===================================================== */
+
+const stockQuery =
+    query(
+        stockCollection,
+        orderBy(
+            "code"
+        )
+    );
+
+
+onSnapshot(
+    stockQuery,
+
+    snapshot => {
+
+        allItems =
+            snapshot.docs.map(
+                docSnapshot => ({
+
+                    id:
+                        docSnapshot.id,
+
+                    ...docSnapshot.data()
+
+                })
+            );
+
+
+        renderItems();
+
+    },
+
+    error => {
+
+        console.error(
+            error
+        );
+
+
+        stockBody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    style="
+                    text-align:center;
+                    padding:30px;
+                    color:#dc2626">
+
+                    Gagal membaca database.
+
+                    <br><br>
+
+                    Periksa Firebase Firestore Rules.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        showMessage(
+            "Gagal membaca database Firebase.",
+            "error"
+        );
+
+    }
+
+);
+
+
+/* =====================================================
+   OPEN ADD
+===================================================== */
+
+addButton.addEventListener(
+    "click",
+
+    () => {
+
+        editingId =
+            null;
+
+        modalTitle.textContent =
+            "Tambah Sparepart";
+
+        itemCode.value =
+            "";
+
+        itemName.value =
+            "";
+
+        itemLocation.value =
+            "";
+
+        itemStock.value =
+            "0";
+
+        itemMinStock.value =
+            "0";
+
+        itemCode.disabled =
+            false;
+
+        itemModal.classList.add(
+            "show"
+        );
+
+        itemCode.focus();
+
+    }
+);
+
+
+/* =====================================================
+   CLOSE MODAL
+===================================================== */
+
+cancelButton.addEventListener(
+    "click",
+
+    () => {
+
+        itemModal.classList.remove(
+            "show"
+        );
+
+    }
+);
+
+
+/* =====================================================
+   SAVE
+===================================================== */
+
+saveButton.addEventListener(
+    "click",
+
+    async () => {
+
+        const code =
+            itemCode.value
+            .trim();
+
+        const name =
+            itemName.value
+            .trim();
+
+        const location =
+            itemLocation.value
+            .trim();
+
+        const stock =
+            Number(
+                itemStock.value
+            );
+
+        const minStock =
+            Number(
+                itemMinStock.value
+            );
+
+
+        if(!code){
+
+            showMessage(
+                "Kode sparepart wajib diisi.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        if(!name){
+
+            showMessage(
+                "Nama sparepart wajib diisi.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        if(
+            stock < 0 ||
+            minStock < 0
+        ){
+
+            showMessage(
+                "Stock tidak boleh negatif.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        saveButton.disabled =
+            true;
+
+
+        try{
+
+            if(editingId){
+
+                await updateDoc(
+
+                    doc(
+                        db,
+                        "spareparts",
+                        editingId
+                    ),
+
+                    {
+
+                        code,
+                        name,
+                        location,
+                        stock,
+                        minStock
+
+                    }
+
+                );
+
+
+                showMessage(
+                    "Data berhasil diperbarui."
+                );
+
+            }
+            else{
+
+                const duplicate =
+                    allItems.some(
+                        item =>
+                            String(
+                                item.code
+                            )
+                            .toLowerCase()
+                            ===
+                            code.toLowerCase()
+                    );
+
+
+                if(duplicate){
+
+                    showMessage(
+                        "Kode sparepart sudah digunakan.",
+                        "error"
+                    );
+
+                    saveButton.disabled =
+                        false;
+
+                    return;
+
+                }
+
+
+                await addDoc(
+
+                    stockCollection,
+
+                    {
+
+                        code,
+                        name,
+                        location,
+                        stock,
+                        minStock,
+                        createdAt:
+                            new Date()
+
+                    }
+
+                );
+
+
+                showMessage(
+                    "Sparepart berhasil ditambahkan."
+                );
+
+            }
+
+
+            itemModal.classList.remove(
+                "show"
+            );
+
+        }
+        catch(error){
+
+            console.error(
+                error
+            );
+
+            showMessage(
+                "Gagal menyimpan data Firebase.",
+                "error"
+            );
+
+        }
+
+
+        saveButton.disabled =
+            false;
+
+    }
+);
+
+
+/* =====================================================
+   EDIT / DELETE
+===================================================== */
+
+stockBody.addEventListener(
+    "click",
+
+    async event => {
+
+        const button =
+            event.target.closest(
+                "button"
+            );
+
+
+        if(!button){
+
+            return;
+
+        }
+
+
+        const action =
+            button.dataset.action;
+
+        const id =
+            button.dataset.id;
+
+
+        const item =
+            allItems.find(
+                data =>
+                    data.id === id
+            );
+
+
+        if(!item){
+
+            return;
+
+        }
+
+
+        /* =========================
+           EDIT
+        ========================= */
+
+        if(
+            action ===
+            "edit"
+        ){
+
+            editingId =
+                id;
+
+            modalTitle.textContent =
+                "Edit Sparepart";
+
+            itemCode.value =
+                item.code || "";
+
+            itemName.value =
+                item.name || "";
+
+            itemLocation.value =
+                item.location || "";
+
+            itemStock.value =
+                Number(
+                    item.stock || 0
+                );
+
+            itemMinStock.value =
+                Number(
+                    item.minStock || 0
+                );
+
+            itemCode.disabled =
+                true;
+
+            itemModal.classList.add(
+                "show"
+            );
+
+            return;
+
+        }
+
+
+        /* =========================
+           DELETE
+        ========================= */
+
+        if(
+            action ===
+            "delete"
+        ){
+
+            const yakin =
+                confirm(
+
+                    "Hapus sparepart " +
+                    item.code +
+                    "?\n\n" +
+                    item.name
+
+                );
+
+
+            if(!yakin){
+
+                return;
+
+            }
+
+
+            try{
+
+                await deleteDoc(
+
+                    doc(
+                        db,
+                        "spareparts",
+                        id
+                    )
+
+                );
+
+
+                showMessage(
+                    "Sparepart berhasil dihapus."
+                );
+
+            }
+            catch(error){
+
+                console.error(
+                    error
+                );
+
+                showMessage(
+                    "Gagal menghapus data.",
+                    "error"
+                );
+
+            }
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+searchInput.addEventListener(
+    "input",
+    renderItems
+);
+
+</script>
+
+</body>
+
+</html>
