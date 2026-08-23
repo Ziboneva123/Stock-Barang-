@@ -1,547 +1,3111 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
 <title>Stock Barang</title>
 
-<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore-compat.js"></script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<!-- QR -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1f2937}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
 
-/* LOGIN */
-#loginScreen{position:fixed;inset:0;z-index:9999;background:#1f2937;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{width:min(620px,100%);background:#fff;border-radius:24px;padding:40px 35px;text-align:center;box-shadow:0 20px 60px #0004}
-.login-card h1{margin:0;font-size:34px}
-.login-card p{color:#64748b;margin:12px 0 28px}
-.login-card input{width:100%;height:60px;border:1px solid #cbd5e1;border-radius:12px;padding:0 18px;text-align:center;font-size:20px}
-.login-card button{width:100%;height:60px;margin-top:18px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;font-size:20px}
-#error{min-height:24px;color:#dc2626;font-weight:bold;margin-top:12px}
+*{
+    box-sizing:border-box;
+}
 
-/* HEADER */
-header{background:#1f2937;color:#fff;padding:28px 70px;text-align:center}
-header h1{margin:0;font-size:32px}
-header p{margin:8px 0 0;color:#d1d5db}
+html{
+    font-family:Arial,Helvetica,sans-serif;
+}
 
-/* MENU */
-.menu-btn{position:fixed;right:16px;top:16px;z-index:1001;border:0;border-radius:10px;background:#fff;padding:11px 16px;font-weight:bold;box-shadow:0 4px 15px #0003}
-.drawer{position:fixed;right:-350px;top:0;width:330px;max-width:90%;height:100vh;background:#fff;z-index:1000;padding:25px 18px;box-shadow:-8px 0 25px #0003;transition:.25s;overflow:auto}
-.drawer.open{right:0}
-.drawer h2{margin-top:0}
-.menu-item{width:100%;border:0;border-bottom:1px solid #e5e7eb;background:#fff;text-align:left;padding:16px 10px}
-.menu-item:hover{background:#f3f4f6}
-.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:999}
-.overlay.show{display:block}
+body{
+    margin:0;
+    background:#f4f6f8;
+    color:#1f2937;
+}
 
-/* MAIN */
-.container{width:94%;max-width:1400px;margin:25px auto 50px}
-.search{background:#fff;padding:16px;border-radius:14px;box-shadow:0 4px 15px #0000000d;margin-bottom:18px}
-.search input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px}
+/* =====================================================
+   LOGIN
+===================================================== */
 
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
-.stat{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 15px #0000000d;border-left:5px solid #15803d;cursor:pointer}
-.stat.low{border-color:#d97706}.stat.empty{border-color:#dc2626}.stat.restock{border-color:#7c3aed}
-.stat-title{color:#64748b}.stat-value{font-size:32px;font-weight:bold;margin-top:6px}
+#loginScreen{
+    position:fixed;
+    inset:0;
+    z-index:99999;
 
-/* TABLE */
-.table-wrap{background:#fff;border-radius:14px;overflow:auto;box-shadow:0 4px 15px #0000000d}
-table{width:100%;border-collapse:collapse;min-width:900px}
-th{background:#374151;color:#fff;padding:13px;text-align:left}
-td{padding:12px;border-bottom:1px solid #e5e7eb}
-.ok{color:#15803d;font-weight:bold}.low-text{color:#d97706;font-weight:bold}.empty-text{color:#dc2626;font-weight:bold}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.btn{border:0;border-radius:7px;padding:8px 10px;color:#fff;font-weight:bold}
-.green{background:#15803d}.red{background:#991b1b}.blue{background:#2563eb}.gray{background:#475569}.purple{background:#7c3aed}.orange{background:#d97706}
-footer{text-align:center;color:#64748b;padding:25px}
+    display:flex;
+    align-items:center;
+    justify-content:center;
 
-/* MODAL */
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:2000;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.card{background:#fff;width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:22px}
-.card h2{margin-top:0}
-.group{margin-bottom:13px}.group label{display:block;font-weight:bold;margin-bottom:5px}
-.group input,.group select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
-.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.light{background:#e5e7eb;color:#111827;border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
+    padding:20px;
 
-/* TOAST */
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:5000;padding:12px 18px;border-radius:9px;color:#fff;background:#15803d;display:none}
-.toast.show{display:block}.toast.err{background:#b91c1c}
+    background:#1f2937;
+}
 
-/* MOBILE */
+.login-card{
+    width:100%;
+    max-width:600px;
+
+    background:white;
+
+    border-radius:28px;
+
+    padding:45px 40px;
+
+    text-align:center;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+
+.login-card h1{
+    margin:0;
+
+    font-size:36px;
+
+    color:#1f2937;
+}
+
+.login-subtitle{
+    margin:15px 0 30px;
+
+    color:#64748b;
+
+    font-size:19px;
+}
+
+.password-wrapper{
+    position:relative;
+}
+
+#loginPassword{
+    width:100%;
+
+    height:65px;
+
+    padding:0 90px 0 20px;
+
+    border:1px solid #cbd5e1;
+
+    border-radius:13px;
+
+    outline:none;
+
+    font-size:21px;
+
+    text-align:center;
+}
+
+#loginPassword:focus{
+    border-color:#2563eb;
+}
+
+.toggle-password{
+    position:absolute;
+
+    right:8px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    height:45px;
+    width:70px;
+
+    border:0;
+
+    border-radius:8px;
+
+    background:#f1f5f9;
+
+    color:#334155;
+
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+#loginButton{
+    width:100%;
+
+    height:65px;
+
+    margin-top:20px;
+
+    border:0;
+
+    border-radius:13px;
+
+    background:#2563eb;
+
+    color:white;
+
+    font-size:21px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+#loginError{
+    min-height:25px;
+
+    margin-top:12px;
+
+    color:#dc2626;
+
+    font-weight:bold;
+}
+
+.developer{
+    margin-top:20px;
+
+    color:#64748b;
+
+    line-height:1.6;
+}
+
+.developer strong{
+    color:#1f2937;
+}
+
+/* =====================================================
+   WEBSITE
+===================================================== */
+
+#website{
+    display:none;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+header{
+    background:#1f2937;
+
+    color:white;
+
+    text-align:center;
+
+    padding:30px 70px;
+}
+
+header h1{
+    margin:0;
+
+    font-size:34px;
+}
+
+header p{
+    margin:8px 0 0;
+
+    color:#d1d5db;
+
+    font-size:18px;
+}
+
+/* =====================================================
+   MENU
+===================================================== */
+
+.menu-button{
+    position:fixed;
+
+    right:15px;
+    top:15px;
+
+    z-index:1001;
+
+    padding:13px 18px;
+
+    border:0;
+
+    border-radius:12px;
+
+    background:white;
+
+    color:#111827;
+
+    font-weight:bold;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+.drawer{
+    position:fixed;
+
+    top:0;
+    right:-360px;
+
+    width:340px;
+    max-width:90%;
+
+    height:100vh;
+
+    z-index:1000;
+
+    background:white;
+
+    padding:25px 20px;
+
+    box-shadow:-8px 0 25px rgba(0,0,0,.2);
+
+    transition:.25s;
+
+    overflow:auto;
+}
+
+.drawer.open{
+    right:0;
+}
+
+.drawer h2{
+    margin-top:0;
+}
+
+.menu-item{
+    display:block;
+
+    width:100%;
+
+    padding:16px 10px;
+
+    border:0;
+
+    border-bottom:1px solid #e5e7eb;
+
+    background:white;
+
+    text-align:left;
+
+    font-size:17px;
+
+    cursor:pointer;
+}
+
+.menu-item:hover{
+    background:#f3f4f6;
+}
+
+.overlay{
+    display:none;
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:999;
+
+    background:rgba(0,0,0,.45);
+}
+
+.overlay.show{
+    display:block;
+}
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.container{
+    width:94%;
+
+    max-width:1400px;
+
+    margin:25px auto 50px;
+}
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search-box{
+    background:white;
+
+    padding:18px;
+
+    border-radius:16px;
+
+    margin-bottom:20px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.07);
+}
+
+.search-row{
+    display:flex;
+
+    gap:10px;
+}
+
+#search{
+    flex:1;
+
+    padding:16px;
+
+    border:1px solid #cbd5e1;
+
+    border-radius:10px;
+
+    font-size:18px;
+
+    outline:none;
+}
+
+.scan-button{
+    padding:0 20px;
+
+    border:0;
+
+    border-radius:10px;
+
+    background:#7c3aed;
+
+    color:white;
+
+    font-weight:bold;
+}
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+.stats{
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:15px;
+
+    margin-bottom:20px;
+}
+
+.stat{
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.06);
+
+    cursor:pointer;
+}
+
+.stat-title{
+    color:#64748b;
+
+    font-size:17px;
+}
+
+.stat-value{
+    margin-top:8px;
+
+    font-size:35px;
+
+    font-weight:bold;
+}
+
+.ok{
+    border-left:5px solid #15803d;
+}
+
+.low{
+    border-left:5px solid #d97706;
+}
+
+.empty{
+    border-left:5px solid #dc2626;
+}
+
+.restock{
+    border-left:5px solid #7c3aed;
+}
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.table-wrap{
+    background:white;
+
+    border-radius:16px;
+
+    overflow:auto;
+
+    box-shadow:0 4px 15px rgba(0,0,0,.07);
+}
+
+table{
+    width:100%;
+
+    min-width:1000px;
+
+    border-collapse:collapse;
+}
+
+th{
+    background:#374151;
+
+    color:white;
+
+    padding:15px;
+
+    text-align:left;
+}
+
+td{
+    padding:14px;
+
+    border-bottom:1px solid #e5e7eb;
+}
+
+.status-ok{
+    color:#15803d;
+
+    font-weight:bold;
+}
+
+.status-low{
+    color:#d97706;
+
+    font-weight:bold;
+}
+
+.status-empty{
+    color:#dc2626;
+
+    font-weight:bold;
+}
+
+.actions{
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:6px;
+}
+
+.btn{
+    border:0;
+
+    border-radius:7px;
+
+    padding:9px 11px;
+
+    color:white;
+
+    font-weight:bold;
+}
+
+.btn-in{
+    background:#15803d;
+}
+
+.btn-out{
+    background:#dc2626;
+}
+
+.btn-edit{
+    background:#475569;
+}
+
+.btn-delete{
+    background:#991b1b;
+}
+
+.btn-qr{
+    background:#7c3aed;
+}
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.modal{
+    display:none;
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:2000;
+
+    background:rgba(0,0,0,.5);
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:15px;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-card{
+    width:min(600px,100%);
+
+    max-height:92vh;
+
+    overflow:auto;
+
+    background:white;
+
+    border-radius:16px;
+
+    padding:22px;
+}
+
+.modal-card h2{
+    margin-top:0;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+.form-group label{
+    display:block;
+
+    margin-bottom:6px;
+
+    font-weight:bold;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #cbd5e1;
+
+    border-radius:8px;
+
+    font-size:16px;
+}
+
+.modal-actions{
+    display:flex;
+
+    gap:10px;
+
+    justify-content:flex-end;
+
+    margin-top:20px;
+}
+
+.btn-primary{
+    background:#2563eb;
+
+    color:white;
+
+    border:0;
+
+    border-radius:8px;
+
+    padding:12px 17px;
+
+    font-weight:bold;
+}
+
+.btn-light{
+    background:#e5e7eb;
+
+    color:#111827;
+
+    border:0;
+
+    border-radius:8px;
+
+    padding:12px 17px;
+
+    font-weight:bold;
+}
+
+/* =====================================================
+   QR
+===================================================== */
+
+.qr-box{
+    display:flex;
+
+    justify-content:center;
+
+    padding:20px;
+}
+
+.qr-info{
+    text-align:center;
+
+    line-height:1.7;
+}
+
+#qrReader{
+    width:100%;
+
+    max-width:500px;
+
+    margin:auto;
+}
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.message{
+    position:fixed;
+
+    left:50%;
+    bottom:20px;
+
+    transform:translateX(-50%);
+
+    z-index:5000;
+
+    display:none;
+
+    padding:13px 20px;
+
+    border-radius:9px;
+
+    color:white;
+
+    font-weight:bold;
+
+    text-align:center;
+}
+
+.message.show{
+    display:block;
+}
+
+.message.ok{
+    background:#15803d;
+}
+
+.message.error{
+    background:#b91c1c;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer{
+    text-align:center;
+
+    padding:25px;
+
+    color:#6b7280;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
 @media(max-width:800px){
- header{padding:32px 70px 25px 18px}
- header h1{font-size:27px}
- .stats{grid-template-columns:1fr 1fr}
+
+    header{
+        padding:35px 70px 28px 20px;
+    }
+
+    header h1{
+        font-size:28px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .search-row{
+        flex-direction:column;
+    }
+
+    .scan-button{
+        height:50px;
+    }
+
+    .login-card{
+        padding:40px 25px;
+    }
+
+    .login-card h1{
+        font-size:30px;
+    }
+
 }
-@media(max-width:520px){
- .stats{grid-template-columns:1fr}
- .login-card{padding:32px 22px}
-}
+
 </style>
+
 </head>
 
 <body>
 
+
+<!-- =====================================================
+     LOGIN
+===================================================== -->
+
 <div id="loginScreen">
-  <div class="login-card">
-    <h1>STOCK BARANG</h1>
-    <p>Masukkan password untuk melanjutkan</p>
-    <input id="loginPassword" type="password" placeholder="Password" autocomplete="off">
-    <button id="loginBtn">MASUK</button>
-    <div id="error"></div>
-    <small>Created by : Nugroho Kunto Aji</small>
-  </div>
+
+    <div class="login-card">
+
+        <h1>
+            STOCK BARANG
+        </h1>
+
+        <div class="login-subtitle">
+            Masukkan password untuk melanjutkan
+        </div>
+
+        <div class="password-wrapper">
+
+            <input
+                id="loginPassword"
+                type="password"
+                placeholder="Password"
+                autocomplete="off">
+
+            <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword">
+
+                Buka
+
+            </button>
+
+        </div>
+
+        <button id="loginButton">
+            MASUK
+        </button>
+
+        <div id="loginError"></div>
+
+        <div class="developer">
+
+            Belum punya Password ?<br>
+
+            hub Developer :
+            <strong>
+                Nugroho Kunto Aji
+            </strong>
+
+        </div>
+
+    </div>
+
 </div>
 
-<div id="app" class="hidden">
+
+<!-- =====================================================
+     WEBSITE
+===================================================== -->
+
+<div id="website">
 
 <header>
-  <h1>STOCK BARANG</h1>
-  <p>Database Sparepart &amp; Inventory</p>
+
+    <h1>
+        STOCK BARANG
+    </h1>
+
+    <p>
+        Database Sparepart &amp; Inventory
+    </p>
+
 </header>
 
-<button class="menu-btn" id="menuBtn">MENU</button>
-<div class="overlay" id="overlay"></div>
 
-<aside class="drawer" id="drawer">
-  <h2>MENU</h2>
-  <button class="menu-item" data-action="add">âž• Tambah Sparepart</button>
-  <button class="menu-item" data-action="in">ðŸ“¥ Barang Masuk</button>
-  <button class="menu-item" data-action="out">ðŸ“¤ Barang Keluar</button>
-  <button class="menu-item" data-action="history">ðŸ“‹ History Transaksi</button>
-  <button class="menu-item" data-action="export">ðŸ“Š Export Excel</button>
-  <button class="menu-item" data-action="logout">ðŸ”’ Keluar</button>
+<button
+    class="menu-button"
+    id="menuButton">
+
+    MENU
+
+</button>
+
+
+<div
+    class="overlay"
+    id="overlay">
+</div>
+
+
+<aside
+    class="drawer"
+    id="drawer">
+
+    <h2>MENU</h2>
+
+    <button class="menu-item" data-action="add">
+        Tambah Barang
+    </button>
+
+    <button class="menu-item" data-action="in">
+        Barang Masuk
+    </button>
+
+    <button class="menu-item" data-action="out">
+        Barang Keluar
+    </button>
+
+    <button class="menu-item" data-action="history">
+        History Transaksi
+    </button>
+
 </aside>
+
 
 <main class="container">
 
-<section class="search">
-  <input id="search" type="search" placeholder="Cari kode, nama, atau lokasi sparepart...">
+
+<section class="search-box">
+
+    <div class="search-row">
+
+        <input
+            id="search"
+            type="search"
+            placeholder="Cari kode, nama atau lokasi barang...">
+
+        <button
+            class="scan-button"
+            id="scanButton">
+
+            SCAN QR
+
+        </button>
+
+    </div>
+
 </section>
+
 
 <section class="stats">
-  <div class="stat" id="statOK"><div class="stat-title">Status OK</div><div class="stat-value" id="okCount">0</div></div>
-  <div class="stat low" id="statLOW"><div class="stat-title">Stock LOW</div><div class="stat-value" id="lowCount">0</div></div>
-  <div class="stat empty" id="statEMPTY"><div class="stat-title">Stock HABIS</div><div class="stat-value" id="emptyCount">0</div></div>
-  <div class="stat restock" id="statRESTOCK"><div class="stat-title">Perlu Restock</div><div class="stat-value" id="restockCount">0</div></div>
+
+    <div
+        class="stat ok"
+        id="statOK">
+
+        <div class="stat-title">
+            Status OK
+        </div>
+
+        <div
+            class="stat-value"
+            id="okItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="stat low"
+        id="statLOW">
+
+        <div class="stat-title">
+            Stock LOW
+        </div>
+
+        <div
+            class="stat-value"
+            id="lowItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="stat empty"
+        id="statEMPTY">
+
+        <div class="stat-title">
+            Stock HABIS
+        </div>
+
+        <div
+            class="stat-value"
+            id="emptyItems">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="stat restock"
+        id="statRESTOCK">
+
+        <div class="stat-title">
+            Perlu Restock
+        </div>
+
+        <div
+            class="stat-value"
+            id="restockItems">
+
+            0
+
+        </div>
+
+    </div>
+
 </section>
 
-<div class="table-wrap">
+
+<section class="table-wrap">
+
 <table>
+
 <thead>
+
 <tr>
-<th>Kode</th><th>Nama Sparepart</th><th>Lokasi</th><th>Stock</th><th>Min. Stock</th><th>Status</th><th>Aksi</th>
+
+<th>Kode</th>
+<th>Nama</th>
+<th>Lokasi</th>
+<th>Stock</th>
+<th>Min. Stock</th>
+<th>Status</th>
+<th>Aksi</th>
+
 </tr>
+
 </thead>
+
 <tbody id="stockBody">
-<tr><td colspan="7" style="text-align:center;padding:30px">Memuat data...</td></tr>
+
+<tr>
+
+<td
+    colspan="7"
+    style="text-align:center;padding:30px">
+
+    Memuat data...
+
+</td>
+
+</tr>
+
 </tbody>
+
 </table>
-</div>
+
+</section>
 
 </main>
 
-<footer>Created by : Nugroho Kunto Aji</footer>
+
+<footer>
+    Created by : Nugroho Kunto Aji
+</footer>
+
+
+<!-- =====================================================
+     ITEM MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="itemModal">
+
+<div class="modal-card">
+
+<h2 id="itemModalTitle">
+    Tambah Barang
+</h2>
+
+
+<div class="form-group">
+
+<label>Kode Barang</label>
+
+<input
+    id="itemCode"
+    type="text">
+
 </div>
 
-<!-- ITEM MODAL -->
-<div class="modal" id="itemModal">
-<div class="card">
-<h2 id="itemTitle">Tambah Sparepart</h2>
-<div class="group"><label>Kode Sparepart</label><input id="code"></div>
-<div class="group"><label>Nama Sparepart</label><input id="name"></div>
-<div class="group"><label>Lokasi</label><input id="location"></div>
-<div class="group"><label>Stock</label><input id="stock" type="number" min="0" value="0"></div>
-<div class="group"><label>Minimum Stock</label><input id="minStock" type="number" min="0" value="0"></div>
-<div class="modal-actions"><button class="light" onclick="closeModal('itemModal')">Batal</button><button class="btn blue" id="saveItem">Simpan</button></div>
-</div>
+
+<div class="form-group">
+
+<label>Nama Barang</label>
+
+<input
+    id="itemName"
+    type="text">
+
 </div>
 
-<!-- TRANSACTION MODAL -->
-<div class="modal" id="transactionModal">
-<div class="card">
-<h2 id="transactionTitle">Barang Masuk</h2>
-<div class="group"><label>Sparepart</label><select id="transactionItem"></select></div>
-<div class="group"><label>Jumlah</label><input id="transactionQty" type="number" min="1" value="1"></div>
-<div class="group"><label>Operator</label><input id="operator"></div>
-<div class="group"><label>Keterangan</label><input id="note"></div>
-<div class="modal-actions"><button class="light" onclick="closeModal('transactionModal')">Batal</button><button class="btn blue" id="saveTransaction">Simpan</button></div>
-</div>
+
+<div class="form-group">
+
+<label>Lokasi</label>
+
+<input
+    id="itemLocation"
+    type="text">
+
 </div>
 
-<!-- HISTORY MODAL -->
-<div class="modal" id="historyModal">
-<div class="card">
-<h2>History Transaksi</h2>
-<div class="table-wrap">
-<table style="min-width:700px">
-<thead><tr><th>Waktu</th><th>Kode</th><th>Jenis</th><th>Jumlah</th><th>Operator</th><th>Keterangan</th></tr></thead>
-<tbody id="historyBody"></tbody>
-</table>
-</div>
-<div class="modal-actions"><button class="light" onclick="closeModal('historyModal')">Tutup</button></div>
-</div>
+
+<div class="form-group">
+
+<label>Stock</label>
+
+<input
+    id="itemStock"
+    type="number"
+    min="0">
+
 </div>
 
-<!-- DELETE PASSWORD MODAL -->
-<div class="modal" id="deleteModal">
-<div class="card">
-<h2>Konfirmasi Hapus</h2>
-<p>Masukkan password untuk menghapus barang.</p>
-<div class="group"><label>Password</label><input id="deletePassword" type="password" autocomplete="off"></div>
-<div class="modal-actions"><button class="light" onclick="closeModal('deleteModal')">Batal</button><button class="btn red" id="confirmDelete">Hapus</button></div>
-</div>
+
+<div class="form-group">
+
+<label>Minimal Stock</label>
+
+<input
+    id="itemMin"
+    type="number"
+    min="0">
+
 </div>
 
-<div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="cancelItem">
+
+    Batal
+
+</button>
+
+<button
+    class="btn-primary"
+    id="saveItem">
+
+    Simpan
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     TRANSACTION MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="transactionModal">
+
+<div class="modal-card">
+
+<h2 id="transactionTitle">
+    Barang Masuk
+</h2>
+
+
+<div class="form-group">
+
+<label>Barang</label>
+
+<select id="transactionCode">
+</select>
+
+</div>
+
+
+<div class="form-group">
+
+<label>Jumlah</label>
+
+<input
+    id="transactionQty"
+    type="number"
+    min="1"
+    value="1">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Operator</label>
+
+<input
+    id="transactionOperator"
+    type="text">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Keterangan</label>
+
+<input
+    id="transactionNote"
+    type="text">
+
+</div>
+
+
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="cancelTransaction">
+
+    Batal
+
+</button>
+
+<button
+    class="btn-primary"
+    id="saveTransaction">
+
+    Simpan
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     QR MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="qrModal">
+
+<div class="modal-card">
+
+<h2>
+    QR Code Barang
+</h2>
+
+<div
+    class="qr-box"
+    id="qrCode">
+</div>
+
+<div
+    class="qr-info"
+    id="qrInfo">
+</div>
+
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="closeQr">
+
+    Tutup
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     SCAN MODAL
+===================================================== -->
+
+<div
+    class="modal"
+    id="scanModal">
+
+<div class="modal-card">
+
+<h2>
+    Scan QR Barang
+</h2>
+
+<div id="qrReader"></div>
+
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="closeScan">
+
+    Tutup
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     DELETE PASSWORD
+===================================================== -->
+
+<div
+    class="modal"
+    id="deleteModal">
+
+<div class="modal-card">
+
+<h2>
+    Konfirmasi Hapus
+</h2>
+
+<p>
+    Masukkan password untuk menghapus barang.
+</p>
+
+<div class="form-group">
+
+<input
+    id="deletePassword"
+    type="password"
+    placeholder="Password hapus">
+
+</div>
+
+<div
+    id="deleteError"
+    style="color:#dc2626;font-weight:bold">
+</div>
+
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="cancelDelete">
+
+    Batal
+
+</button>
+
+<button
+    class="btn"
+    style="background:#991b1b"
+    id="confirmDelete">
+
+    Hapus
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =====================================================
+     HISTORY
+===================================================== -->
+
+<div
+    class="modal"
+    id="historyModal">
+
+<div class="modal-card">
+
+<h2>
+    History Transaksi
+</h2>
+
+<div id="historyList">
+
+    Memuat history...
+
+</div>
+
+<div class="modal-actions">
+
+<button
+    class="btn-light"
+    id="closeHistory">
+
+    Tutup
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+<div
+    class="message"
+    id="message">
+</div>
+
+
 <script>
-/* =========================================================
-   FIREBASE
-========================================================= */
+
+/* =====================================================
+   FIREBASE CONFIG
+===================================================== */
+
 const firebaseConfig = {
-  apiKey: "AIzaSyBoiMwWZSrpvBbS4pCoFwpQ6PYXnqldCr4",
-  authDomain: "stock-barang-0001.firebaseapp.com",
-  projectId: "stock-barang-0001",
-  storageBucket: "stock-barang-0001.firebasestorage.app",
-  messagingSenderId: "498765128466",
-  appId: "1:498765128466:web:0bcaa98e5b832a152109cb"
+
+    apiKey:
+        "AIzaSyBoiMwWZSrpvBbS4pCoFwpQ6PYXnqldCr4",
+
+    authDomain:
+        "stock-barang-0001.firebaseapp.com",
+
+    projectId:
+        "stock-barang-0001",
+
+    storageBucket:
+        "stock-barang-0001.firebasestorage.app",
+
+    messagingSenderId:
+        "498765128466",
+
+    appId:
+        "1:498765128466:web:0bcaa98e5b832a152109cb"
+
 };
+
+
+/* =====================================================
+   FIREBASE INIT
+===================================================== */
 
 firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
 
-/* =========================================================
+const db =
+    firebase.firestore();
+
+
+/* =====================================================
    PASSWORD
-========================================================= */
-const PASSWORD = "ziboneva";
-const DELETE_PASSWORD = "ziboneva";
+===================================================== */
 
-/* =========================================================
-   STATE
-========================================================= */
+const LOGIN_PASSWORD =
+    "mtcgoahead";
+
+const DELETE_PASSWORD =
+    "hapus123";
+
+
+/* =====================================================
+   DATA
+===================================================== */
+
 let items = [];
-let editingId = null;
-let transactionType = "in";
-let deleteId = null;
-let unsubscribeItems = null;
 
-/* =========================================================
+let currentFilter = "all";
+
+let editingId = null;
+
+let deletingId = null;
+
+let transactionType = "in";
+
+let qrScanner = null;
+
+
+/* =====================================================
+   ELEMENT
+===================================================== */
+
+const loginScreen =
+    document.getElementById("loginScreen");
+
+const website =
+    document.getElementById("website");
+
+const loginPassword =
+    document.getElementById("loginPassword");
+
+const loginButton =
+    document.getElementById("loginButton");
+
+const loginError =
+    document.getElementById("loginError");
+
+const togglePassword =
+    document.getElementById("togglePassword");
+
+const stockBody =
+    document.getElementById("stockBody");
+
+const search =
+    document.getElementById("search");
+
+const itemModal =
+    document.getElementById("itemModal");
+
+const transactionModal =
+    document.getElementById("transactionModal");
+
+const deleteModal =
+    document.getElementById("deleteModal");
+
+const qrModal =
+    document.getElementById("qrModal");
+
+const scanModal =
+    document.getElementById("scanModal");
+
+const historyModal =
+    document.getElementById("historyModal");
+
+
+/* =====================================================
    LOGIN
-========================================================= */
-const loginScreen = document.getElementById("loginScreen");
-const app = document.getElementById("app");
-const loginPassword = document.getElementById("loginPassword");
-const loginBtn = document.getElementById("loginBtn");
-const errorBox = document.getElementById("error");
+===================================================== */
 
 function login(){
-  if(loginPassword.value === PASSWORD){
-    sessionStorage.setItem("stockBarangLogin","1");
-    loginScreen.classList.add("hidden");
-    app.classList.remove("hidden");
-    startData();
-  }else{
-    errorBox.textContent = "Password salah.";
-    loginPassword.value = "";
-  }
-}
-loginBtn.onclick = login;
-loginPassword.addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 
-if(sessionStorage.getItem("stockBarangLogin")==="1"){
-  loginScreen.classList.add("hidden");
-  app.classList.remove("hidden");
-  startData();
-}
+    const value =
+        loginPassword.value.trim();
 
-/* =========================================================
-   FIRESTORE
-========================================================= */
-function startData(){
-  if(unsubscribeItems) unsubscribeItems();
-  unsubscribeItems = db.collection("barang").orderBy("kode").onSnapshot(
-    snap=>{
-      items = snap.docs.map(d=>({id:d.id,...d.data()}));
-      render();
-    },
-    err=>{
-      console.error(err);
-      showToast("Gagal membaca database. Cek Firestore Rules.",true);
+    if(value === LOGIN_PASSWORD){
+
+        sessionStorage.setItem(
+            "stockBarangLogin",
+            "true"
+        );
+
+        loginScreen.style.display =
+            "none";
+
+        website.style.display =
+            "block";
+
+        loadItems();
+
     }
-  );
-}
+    else{
 
-function render(filterType=""){
-  const q = document.getElementById("search").value.toLowerCase().trim();
-  let list = items.filter(x =>
-    String(x.kode||"").toLowerCase().includes(q) ||
-    String(x.nama||"").toLowerCase().includes(q) ||
-    String(x.lokasi||"").toLowerCase().includes(q)
-  );
+        loginError.textContent =
+            "Password salah.";
 
-  if(filterType==="ok") list=list.filter(x=>Number(x.stock)>Number(x.minimal_stock));
-  if(filterType==="low") list=list.filter(x=>Number(x.stock)>0 && Number(x.stock)<=Number(x.minimal_stock));
-  if(filterType==="empty") list=list.filter(x=>Number(x.stock)<=0);
-  if(filterType==="restock") list=list.filter(x=>Number(x.stock)<=Number(x.minimal_stock));
+        loginPassword.value = "";
 
-  let ok=0,low=0,empty=0,restock=0;
-  items.forEach(x=>{
-    const s=Number(x.stock)||0, m=Number(x.minimal_stock)||0;
-    if(s>m) ok++;
-    if(s>0 && s<=m) low++;
-    if(s<=0) empty++;
-    if(s<=m) restock++;
-  });
-  document.getElementById("okCount").textContent=ok;
-  document.getElementById("lowCount").textContent=low;
-  document.getElementById("emptyCount").textContent=empty;
-  document.getElementById("restockCount").textContent=restock;
+        loginPassword.focus();
 
-  const body=document.getElementById("stockBody");
-  if(!list.length){
-    body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px">Tidak ada data.</td></tr>';
-    return;
-  }
-
-  body.innerHTML=list.map(x=>{
-    const s=Number(x.stock)||0,m=Number(x.minimal_stock)||0;
-    let status="",cls="";
-    if(s<=0){status="HABIS";cls="empty-text"}
-    else if(s<=m){status="LOW";cls="low-text"}
-    else{status="OK";cls="ok"}
-    return `<tr>
-      <td>${esc(x.kode)}</td>
-      <td>${esc(x.nama)}</td>
-      <td>${esc(x.lokasi)}</td>
-      <td><b>${s}</b></td>
-      <td>${m}</td>
-      <td class="${cls}">${status}</td>
-      <td><div class="actions">
-        <button class="btn green" onclick="openTransaction('in','${x.id}')">IN</button>
-        <button class="btn orange" onclick="openTransaction('out','${x.id}')">OUT</button>
-        <button class="btn gray" onclick="editItem('${x.id}')">Edit</button>
-        <button class="btn red" onclick="askDelete('${x.id}')">Hapus</button>
-      </div></td>
-    </tr>`;
-  }).join("");
-}
-
-document.getElementById("search").addEventListener("input",()=>render());
-
-document.getElementById("statOK").onclick=()=>render("ok");
-document.getElementById("statLOW").onclick=()=>render("low");
-document.getElementById("statEMPTY").onclick=()=>render("empty");
-document.getElementById("statRESTOCK").onclick=()=>render("restock");
-
-/* =========================================================
-   ITEM
-========================================================= */
-function openItem(){
-  editingId=null;
-  document.getElementById("itemTitle").textContent="Tambah Sparepart";
-  ["code","name","location"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("stock").value=0;
-  document.getElementById("minStock").value=0;
-  document.getElementById("itemModal").classList.add("show");
-}
-
-function editItem(id){
-  const x=items.find(i=>i.id===id); if(!x)return;
-  editingId=id;
-  document.getElementById("itemTitle").textContent="Edit Sparepart";
-  document.getElementById("code").value=x.kode||"";
-  document.getElementById("name").value=x.nama||"";
-  document.getElementById("location").value=x.lokasi||"";
-  document.getElementById("stock").value=Number(x.stock)||0;
-  document.getElementById("minStock").value=Number(x.minimal_stock)||0;
-  document.getElementById("itemModal").classList.add("show");
-}
-
-document.getElementById("saveItem").onclick=async()=>{
-  const kode=document.getElementById("code").value.trim();
-  const nama=document.getElementById("name").value.trim();
-  const lokasi=document.getElementById("location").value.trim();
-  const stock=Number(document.getElementById("stock").value);
-  const minimal_stock=Number(document.getElementById("minStock").value);
-
-  if(!kode||!nama){showToast("Kode dan nama wajib diisi.",true);return}
-  if(stock<0||minimal_stock<0){showToast("Stock tidak boleh negatif.",true);return}
-
-  try{
-    const data={kode,nama,lokasi,stock,minimal_stock,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-    if(editingId){
-      await db.collection("barang").doc(editingId).update(data);
-      showToast("Data berhasil diperbarui.");
-    }else{
-      const exists=items.some(x=>String(x.kode).toLowerCase()===kode.toLowerCase());
-      if(exists){showToast("Kode sparepart sudah ada.",true);return}
-      data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("barang").add(data);
-      showToast("Sparepart berhasil ditambahkan.");
     }
-    closeModal("itemModal");
-  }catch(e){console.error(e);showToast("Gagal menyimpan data.",true)}
-};
 
-/* =========================================================
-   DELETE
-========================================================= */
-function askDelete(id){
-  deleteId=id;
-  document.getElementById("deletePassword").value="";
-  document.getElementById("deleteModal").classList.add("show");
-  setTimeout(()=>document.getElementById("deletePassword").focus(),100);
 }
 
-document.getElementById("confirmDelete").onclick=async()=>{
-  if(document.getElementById("deletePassword").value!==DELETE_PASSWORD){
-    showToast("Password hapus salah.",true);return;
-  }
-  try{
-    const x=items.find(i=>i.id===deleteId);
-    await db.collection("barang").doc(deleteId).delete();
-    await addHistory({kode:x?.kode||"",jenis:"HAPUS",jumlah:0,operator:"Admin",keterangan:"Hapus data sparepart"});
-    closeModal("deleteModal");
-    showToast("Barang berhasil dihapus.");
-  }catch(e){console.error(e);showToast("Gagal menghapus barang.",true)}
-};
 
-/* =========================================================
-   TRANSACTION
-========================================================= */
-function openTransaction(type,id){
-  transactionType=type;
-  document.getElementById("transactionTitle").textContent=type==="in"?"Barang Masuk":"Barang Keluar";
-  const sel=document.getElementById("transactionItem");
-  sel.innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.kode)} - ${esc(x.nama)} (Stock: ${Number(x.stock)||0})</option>`).join("");
-  if(id)sel.value=id;
-  document.getElementById("transactionQty").value=1;
-  document.getElementById("operator").value="";
-  document.getElementById("note").value="";
-  document.getElementById("transactionModal").classList.add("show");
-}
+loginButton.addEventListener(
+    "click",
+    login
+);
 
-document.getElementById("saveTransaction").onclick=async()=>{
-  const id=document.getElementById("transactionItem").value;
-  const qty=Number(document.getElementById("transactionQty").value);
-  const operator=document.getElementById("operator").value.trim();
-  const note=document.getElementById("note").value.trim();
-  const x=items.find(i=>i.id===id);
-  if(!x||qty<=0){showToast("Data transaksi tidak valid.",true);return}
-  if(!operator){showToast("Nama operator wajib diisi.",true);return}
 
-  const oldStock=Number(x.stock)||0;
-  const newStock=transactionType==="in"?oldStock+qty:oldStock-qty;
-  if(transactionType==="out" && newStock<0){showToast("Stock tidak mencukupi.",true);return}
+loginPassword.addEventListener(
+    "keydown",
+    e => {
 
-  try{
-    await db.collection("barang").doc(id).update({
-      stock:newStock,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await addHistory({
-      kode:x.kode||"",
-      jenis:transactionType==="in"?"MASUK":"KELUAR",
-      jumlah:qty,
-      operator,
-      keterangan:note
-    });
-    closeModal("transactionModal");
-    showToast("Transaksi berhasil disimpan.");
-  }catch(e){console.error(e);showToast("Gagal menyimpan transaksi.",true)}
-};
+        if(e.key === "Enter"){
+            login();
+        }
 
-async function addHistory(data){
-  await db.collection("history").add({
-    ...data,
-    waktu:firebase.firestore.FieldValue.serverTimestamp()
-  });
-}
-
-/* =========================================================
-   HISTORY
-========================================================= */
-async function showHistory(){
-  const body=document.getElementById("historyBody");
-  body.innerHTML='<tr><td colspan="6" style="text-align:center">Memuat...</td></tr>';
-  document.getElementById("historyModal").classList.add("show");
-  try{
-    const snap=await db.collection("history").orderBy("waktu","desc").limit(200).get();
-    if(snap.empty){
-      body.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">Belum ada transaksi.</td></tr>';
-      return;
     }
-    body.innerHTML=snap.docs.map(d=>{
-      const x=d.data();
-      const t=x.waktu?.toDate?x.waktu.toDate().toLocaleString("id-ID"):"-";
-      return `<tr><td>${esc(t)}</td><td>${esc(x.kode||"")}</td><td>${esc(x.jenis||"")}</td><td>${Number(x.jumlah)||0}</td><td>${esc(x.operator||"")}</td><td>${esc(x.keterangan||"")}</td></tr>`;
-    }).join("");
-  }catch(e){console.error(e);body.innerHTML='<tr><td colspan="6">Gagal membaca history.</td></tr>'}
+);
+
+
+/* =====================================================
+   PASSWORD SHOW
+===================================================== */
+
+togglePassword.addEventListener(
+    "click",
+    () => {
+
+        if(loginPassword.type === "password"){
+
+            loginPassword.type =
+                "text";
+
+            togglePassword.textContent =
+                "Tutup";
+
+        }
+        else{
+
+            loginPassword.type =
+                "password";
+
+            togglePassword.textContent =
+                "Buka";
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   SESSION
+===================================================== */
+
+if(
+    sessionStorage.getItem(
+        "stockBarangLogin"
+    ) === "true"
+){
+
+    loginScreen.style.display =
+        "none";
+
+    website.style.display =
+        "block";
+
 }
 
-/* =========================================================
-   EXPORT
-========================================================= */
-function exportExcel(){
-  if(!items.length){showToast("Belum ada data.",true);return}
-  const rows=items.map(x=>({
-    Kode:x.kode||"",
-    Nama:x.nama||"",
-    Lokasi:x.lokasi||"",
-    Stock:Number(x.stock)||0,
-    Minimal_Stock:Number(x.minimal_stock)||0,
-    Status:(Number(x.stock)||0)<=0?"HABIS":(Number(x.stock)||0)<=(Number(x.minimal_stock)||0)?"LOW":"OK"
-  }));
-  const ws=XLSX.utils.json_to_sheet(rows);
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,"Stock Barang");
-  XLSX.writeFile(wb,"Stock_Barang.xlsx");
-}
 
-/* =========================================================
+/* =====================================================
    MENU
-========================================================= */
-document.getElementById("menuBtn").onclick=()=>openDrawer();
-document.getElementById("overlay").onclick=()=>closeDrawer();
+===================================================== */
 
-document.querySelectorAll(".menu-item").forEach(b=>{
-  b.onclick=()=>{
-    const a=b.dataset.action;
-    closeDrawer();
-    if(a==="add")openItem();
-    if(a==="in")openTransaction("in");
-    if(a==="out")openTransaction("out");
-    if(a==="history")showHistory();
-    if(a==="export")exportExcel();
-    if(a==="logout"){
-      sessionStorage.removeItem("stockBarangLogin");
-      location.reload();
+const menuButton =
+    document.getElementById("menuButton");
+
+const drawer =
+    document.getElementById("drawer");
+
+const overlay =
+    document.getElementById("overlay");
+
+
+function closeMenu(){
+
+    drawer.classList.remove("open");
+
+    overlay.classList.remove("show");
+
+}
+
+
+menuButton.addEventListener(
+    "click",
+    () => {
+
+        drawer.classList.toggle("open");
+
+        overlay.classList.toggle("show");
+
     }
-  };
+);
+
+
+overlay.addEventListener(
+    "click",
+    closeMenu
+);
+
+
+/* =====================================================
+   MENU ACTION
+===================================================== */
+
+document.querySelectorAll(
+    ".menu-item"
+).forEach(button => {
+
+    button.addEventListener(
+        "click",
+        () => {
+
+            const action =
+                button.dataset.action;
+
+            closeMenu();
+
+            if(action === "add"){
+                openAddItem();
+            }
+
+            if(action === "in"){
+                openTransaction("in");
+            }
+
+            if(action === "out"){
+                openTransaction("out");
+            }
+
+            if(action === "history"){
+                openHistory();
+            }
+
+        }
+    );
+
 });
 
-function openDrawer(){document.getElementById("drawer").classList.add("open");document.getElementById("overlay").classList.add("show")}
-function closeDrawer(){document.getElementById("drawer").classList.remove("open");document.getElementById("overlay").classList.remove("show")}
-function closeModal(id){document.getElementById(id).classList.remove("show")}
-function showToast(msg,err=false){
-  const t=document.getElementById("toast");
-  t.textContent=msg;t.className="toast show"+(err?" err":"");
-  clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>t.classList.remove("show"),3000);
+
+/* =====================================================
+   LOAD ITEMS
+===================================================== */
+
+function loadItems(){
+
+    db.collection("barang")
+      .onSnapshot(
+        snapshot => {
+
+            items = [];
+
+            snapshot.forEach(
+                doc => {
+
+                    const data =
+                        doc.data();
+
+                    items.push({
+
+                        id:doc.id,
+
+                        kode:
+                            data.kode || doc.id,
+
+                        nama:
+                            data.nama || "",
+
+                        lokasi:
+                            data.lokasi || "",
+
+                        stock:
+                            Number(data.stock || 0),
+
+                        minimal_stock:
+                            Number(
+                                data.minimal_stock || 0
+                            )
+
+                    });
+
+                }
+            );
+
+            render();
+
+        },
+
+        error => {
+
+            console.error(error);
+
+            showMessage(
+                "Gagal membaca Firebase.",
+                "error"
+            );
+
+        }
+    );
+
 }
-function esc(v){
-  return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+function getStatus(item){
+
+    if(item.stock <= 0){
+
+        return {
+            text:"HABIS",
+            class:"status-empty"
+        };
+
+    }
+
+    if(
+        item.stock <=
+        item.minimal_stock
+    ){
+
+        return {
+            text:"LOW",
+            class:"status-low"
+        };
+
+    }
+
+    return {
+        text:"OK",
+        class:"status-ok"
+    };
+
 }
+
+
+/* =====================================================
+   RENDER
+===================================================== */
+
+function render(){
+
+    updateDashboard();
+
+    const keyword =
+        search.value
+        .trim()
+        .toLowerCase();
+
+    let filtered =
+        items.filter(item => {
+
+            const matchSearch =
+                !keyword ||
+
+                item.kode
+                    .toLowerCase()
+                    .includes(keyword) ||
+
+                item.nama
+                    .toLowerCase()
+                    .includes(keyword) ||
+
+                item.lokasi
+                    .toLowerCase()
+                    .includes(keyword);
+
+            const status =
+                getStatus(item).text;
+
+            let matchFilter = true;
+
+            if(currentFilter === "OK"){
+                matchFilter =
+                    status === "OK";
+            }
+
+            if(currentFilter === "LOW"){
+                matchFilter =
+                    status === "LOW";
+            }
+
+            if(currentFilter === "HABIS"){
+                matchFilter =
+                    status === "HABIS";
+            }
+
+            if(currentFilter === "RESTOCK"){
+                matchFilter =
+                    status === "LOW" ||
+                    status === "HABIS";
+            }
+
+            return matchSearch &&
+                   matchFilter;
+
+        });
+
+    stockBody.innerHTML = "";
+
+    if(filtered.length === 0){
+
+        stockBody.innerHTML = `
+            <tr>
+                <td colspan="7"
+                    style="text-align:center;padding:30px">
+                    Data tidak ditemukan.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+
+    filtered.forEach(item => {
+
+        const status =
+            getStatus(item);
+
+        const tr =
+            document.createElement("tr");
+
+        tr.innerHTML = `
+
+            <td>
+                <strong>
+                    ${escapeHtml(item.kode)}
+                </strong>
+            </td>
+
+            <td>
+                ${escapeHtml(item.nama)}
+            </td>
+
+            <td>
+                ${escapeHtml(item.lokasi)}
+            </td>
+
+            <td>
+                <strong>
+                    ${item.stock}
+                </strong>
+            </td>
+
+            <td>
+                ${item.minimal_stock}
+            </td>
+
+            <td class="${status.class}">
+                ${status.text}
+            </td>
+
+            <td>
+
+                <div class="actions">
+
+                    <button
+                        class="btn btn-in"
+                        onclick="openTransaction('in','${item.id}')">
+
+                        + Masuk
+
+                    </button>
+
+                    <button
+                        class="btn btn-out"
+                        onclick="openTransaction('out','${item.id}')">
+
+                        - Keluar
+
+                    </button>
+
+                    <button
+                        class="btn btn-edit"
+                        onclick="editItem('${item.id}')">
+
+                        Edit
+
+                    </button>
+
+                    <button
+                        class="btn btn-delete"
+                        onclick="askDelete('${item.id}')">
+
+                        Hapus
+
+                    </button>
+
+                    <button
+                        class="btn btn-qr"
+                        onclick="showQR('${item.id}')">
+
+                        QR
+
+                    </button>
+
+                </div>
+
+            </td>
+        `;
+
+        stockBody.appendChild(tr);
+
+    });
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function updateDashboard(){
+
+    let ok = 0;
+
+    let low = 0;
+
+    let empty = 0;
+
+    let restock = 0;
+
+
+    items.forEach(item => {
+
+        const status =
+            getStatus(item).text;
+
+        if(status === "OK"){
+            ok++;
+        }
+
+        if(status === "LOW"){
+            low++;
+            restock++;
+        }
+
+        if(status === "HABIS"){
+            empty++;
+            restock++;
+        }
+
+    });
+
+
+    document.getElementById(
+        "okItems"
+    ).textContent = ok;
+
+    document.getElementById(
+        "lowItems"
+    ).textContent = low;
+
+    document.getElementById(
+        "emptyItems"
+    ).textContent = empty;
+
+    document.getElementById(
+        "restockItems"
+    ).textContent = restock;
+
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+search.addEventListener(
+    "input",
+    render
+);
+
+
+/* =====================================================
+   DASHBOARD FILTER
+===================================================== */
+
+document.getElementById(
+    "statOK"
+).onclick = () => {
+
+    currentFilter = "OK";
+
+    render();
+
+};
+
+
+document.getElementById(
+    "statLOW"
+).onclick = () => {
+
+    currentFilter = "LOW";
+
+    render();
+
+};
+
+
+document.getElementById(
+    "statEMPTY"
+).onclick = () => {
+
+    currentFilter = "HABIS";
+
+    render();
+
+};
+
+
+document.getElementById(
+    "statRESTOCK"
+).onclick = () => {
+
+    currentFilter = "RESTOCK";
+
+    render();
+
+};
+
+
+/* =====================================================
+   ADD ITEM
+===================================================== */
+
+function openAddItem(){
+
+    editingId = null;
+
+    document.getElementById(
+        "itemModalTitle"
+    ).textContent =
+        "Tambah Barang";
+
+    document.getElementById(
+        "itemCode"
+    ).value = "";
+
+    document.getElementById(
+        "itemName"
+    ).value = "";
+
+    document.getElementById(
+        "itemLocation"
+    ).value = "";
+
+    document.getElementById(
+        "itemStock"
+    ).value = "0";
+
+    document.getElementById(
+        "itemMin"
+    ).value = "0";
+
+    itemModal.classList.add("show");
+
+}
+
+
+/* =====================================================
+   EDIT
+===================================================== */
+
+window.editItem =
+function(id){
+
+    const item =
+        items.find(
+            x => x.id === id
+        );
+
+    if(!item) return;
+
+    editingId = id;
+
+    document.getElementById(
+        "itemModalTitle"
+    ).textContent =
+        "Edit Barang";
+
+    document.getElementById(
+        "itemCode"
+    ).value =
+        item.kode;
+
+    document.getElementById(
+        "itemName"
+    ).value =
+        item.nama;
+
+    document.getElementById(
+        "itemLocation"
+    ).value =
+        item.lokasi;
+
+    document.getElementById(
+        "itemStock"
+    ).value =
+        item.stock;
+
+    document.getElementById(
+        "itemMin"
+    ).value =
+        item.minimal_stock;
+
+    itemModal.classList.add("show");
+
+};
+
+
+/* =====================================================
+   SAVE ITEM
+===================================================== */
+
+document.getElementById(
+    "saveItem"
+).addEventListener(
+    "click",
+    async () => {
+
+        const kode =
+            document.getElementById(
+                "itemCode"
+            ).value.trim();
+
+        const nama =
+            document.getElementById(
+                "itemName"
+            ).value.trim();
+
+        const lokasi =
+            document.getElementById(
+                "itemLocation"
+            ).value.trim();
+
+        const stock =
+            Number(
+                document.getElementById(
+                    "itemStock"
+                ).value
+            );
+
+        const minimal_stock =
+            Number(
+                document.getElementById(
+                    "itemMin"
+                ).value
+            );
+
+
+        if(
+            !kode ||
+            !nama ||
+            !lokasi
+        ){
+
+            showMessage(
+                "Lengkapi data barang.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        if(
+            !Number.isFinite(stock) ||
+            !Number.isFinite(minimal_stock)
+        ){
+
+            showMessage(
+                "Stock harus berupa angka.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        try{
+
+            if(editingId){
+
+                await db
+                    .collection("barang")
+                    .doc(editingId)
+                    .update({
+
+                        kode,
+                        nama,
+                        lokasi,
+                        stock,
+                        minimal_stock
+
+                    });
+
+                showMessage(
+                    "Barang berhasil diubah.",
+                    "ok"
+                );
+
+            }
+            else{
+
+                const ref =
+                    db
+                    .collection("barang")
+                    .doc(kode);
+
+                const existing =
+                    await ref.get();
+
+                if(existing.exists){
+
+                    showMessage(
+                        "Kode barang sudah ada.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                await ref.set({
+
+                    kode,
+                    nama,
+                    lokasi,
+                    stock,
+                    minimal_stock
+
+                });
+
+                showMessage(
+                    "Barang berhasil ditambahkan.",
+                    "ok"
+                );
+
+            }
+
+
+            itemModal.classList.remove(
+                "show"
+            );
+
+        }
+        catch(error){
+
+            console.error(error);
+
+            showMessage(
+                "Gagal menyimpan barang.",
+                "error"
+            );
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   CANCEL ITEM
+===================================================== */
+
+document.getElementById(
+    "cancelItem"
+).onclick = () => {
+
+    itemModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   TRANSACTION
+===================================================== */
+
+window.openTransaction =
+function(type,id=null){
+
+    transactionType = type;
+
+    document.getElementById(
+        "transactionTitle"
+    ).textContent =
+        type === "in"
+        ? "Barang Masuk"
+        : "Barang Keluar";
+
+
+    const select =
+        document.getElementById(
+            "transactionCode"
+        );
+
+    select.innerHTML = "";
+
+    items
+        .sort(
+            (a,b) =>
+                a.kode.localeCompare(
+                    b.kode
+                )
+        )
+        .forEach(item => {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+            option.value =
+                item.id;
+
+            option.textContent =
+                item.kode +
+                " - " +
+                item.nama;
+
+            if(id === item.id){
+
+                option.selected =
+                    true;
+
+            }
+
+            select.appendChild(
+                option
+            );
+
+        });
+
+
+    document.getElementById(
+        "transactionQty"
+    ).value = "1";
+
+    document.getElementById(
+        "transactionOperator"
+    ).value = "";
+
+    document.getElementById(
+        "transactionNote"
+    ).value = "";
+
+    transactionModal.classList.add(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   SAVE TRANSACTION
+===================================================== */
+
+document.getElementById(
+    "saveTransaction"
+).onclick =
+async function(){
+
+    const id =
+        document.getElementById(
+            "transactionCode"
+        ).value;
+
+    const qty =
+        Number(
+            document.getElementById(
+                "transactionQty"
+            ).value
+        );
+
+    const operator =
+        document.getElementById(
+            "transactionOperator"
+        ).value.trim();
+
+    const note =
+        document.getElementById(
+            "transactionNote"
+        ).value.trim();
+
+
+    if(!id || qty <= 0){
+
+        showMessage(
+            "Data transaksi tidak valid.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const item =
+        items.find(
+            x => x.id === id
+        );
+
+    if(!item) return;
+
+
+    let newStock =
+        item.stock;
+
+
+    if(transactionType === "in"){
+
+        newStock += qty;
+
+    }
+    else{
+
+        if(qty > item.stock){
+
+            showMessage(
+                "Stock tidak mencukupi.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        newStock -= qty;
+
+    }
+
+
+    try{
+
+        await db
+            .collection("barang")
+            .doc(id)
+            .update({
+
+                stock:newStock
+
+            });
+
+
+        await db
+            .collection("barang")
+            .doc(id)
+            .collection("history")
+            .add({
+
+                type:
+                    transactionType,
+
+                qty,
+
+                stock_before:
+                    item.stock,
+
+                stock_after:
+                    newStock,
+
+                operator,
+
+                note,
+
+                timestamp:
+                    firebase.firestore
+                    .FieldValue
+                    .serverTimestamp()
+
+            });
+
+
+        transactionModal.classList.remove(
+            "show"
+        );
+
+
+        showMessage(
+            transactionType === "in"
+            ? "Barang masuk berhasil."
+            : "Barang keluar berhasil.",
+            "ok"
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showMessage(
+            "Transaksi gagal.",
+            "error"
+        );
+
+    }
+
+};
+
+
+/* =====================================================
+   CANCEL TRANSACTION
+===================================================== */
+
+document.getElementById(
+    "cancelTransaction"
+).onclick = () => {
+
+    transactionModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   DELETE
+===================================================== */
+
+window.askDelete =
+function(id){
+
+    deletingId = id;
+
+    document.getElementById(
+        "deletePassword"
+    ).value = "";
+
+    document.getElementById(
+        "deleteError"
+    ).textContent = "";
+
+    deleteModal.classList.add(
+        "show"
+    );
+
+};
+
+
+document.getElementById(
+    "cancelDelete"
+).onclick = () => {
+
+    deleteModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+document.getElementById(
+    "confirmDelete"
+).onclick =
+async function(){
+
+    const password =
+        document.getElementById(
+            "deletePassword"
+        ).value;
+
+
+    if(password !== DELETE_PASSWORD){
+
+        document.getElementById(
+            "deleteError"
+        ).textContent =
+            "Password salah.";
+
+        return;
+
+    }
+
+
+    if(!deletingId) return;
+
+
+    try{
+
+        await db
+            .collection("barang")
+            .doc(deletingId)
+            .delete();
+
+
+        deleteModal.classList.remove(
+            "show"
+        );
+
+
+        showMessage(
+            "Barang berhasil dihapus.",
+            "ok"
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showMessage(
+            "Gagal menghapus barang.",
+            "error"
+        );
+
+    }
+
+};
+
+
+/* =====================================================
+   QR CODE
+===================================================== */
+
+window.showQR =
+function(id){
+
+    const item =
+        items.find(
+            x => x.id === id
+        );
+
+    if(!item) return;
+
+
+    const qr =
+        document.getElementById(
+            "qrCode"
+        );
+
+    qr.innerHTML = "";
+
+
+    new QRCode(
+        qr,
+        {
+
+            text:item.kode,
+
+            width:220,
+
+            height:220,
+
+            correctLevel:
+                QRCode.CorrectLevel.H
+
+        }
+    );
+
+
+    document.getElementById(
+        "qrInfo"
+    ).innerHTML = `
+
+        <strong>${escapeHtml(item.kode)}</strong>
+        <br>
+        ${escapeHtml(item.nama)}
+        <br>
+        Lokasi: ${escapeHtml(item.lokasi)}
+
+    `;
+
+
+    qrModal.classList.add(
+        "show"
+    );
+
+};
+
+
+document.getElementById(
+    "closeQr"
+).onclick = () => {
+
+    qrModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   SCAN QR
+===================================================== */
+
+document.getElementById(
+    "scanButton"
+).onclick =
+async function(){
+
+    scanModal.classList.add(
+        "show"
+    );
+
+
+    setTimeout(
+        startScanner,
+        300
+    );
+
+};
+
+
+function startScanner(){
+
+    if(qrScanner){
+
+        try{
+            qrScanner.clear();
+        }
+        catch(e){}
+
+    }
+
+
+    qrScanner =
+        new Html5Qrcode(
+            "qrReader"
+        );
+
+
+    qrScanner.start(
+
+        {
+            facingMode:"environment"
+        },
+
+        {
+            fps:10,
+
+            qrbox:{
+                width:250,
+                height:250
+            }
+
+        },
+
+        decodedText => {
+
+            search.value =
+                decodedText;
+
+            currentFilter =
+                "all";
+
+            render();
+
+            stopScanner();
+
+            scanModal.classList.remove(
+                "show"
+            );
+
+            showMessage(
+                "QR berhasil dibaca.",
+                "ok"
+            );
+
+        },
+
+        errorMessage => {}
+
+    )
+    .catch(error => {
+
+        console.error(error);
+
+        showMessage(
+            "Kamera tidak dapat dibuka. Pastikan izin kamera aktif dan website menggunakan HTTPS.",
+            "error"
+        );
+
+    });
+
+}
+
+
+function stopScanner(){
+
+    if(!qrScanner) return;
+
+    qrScanner.stop()
+        .then(() => {
+
+            qrScanner.clear();
+
+        })
+        .catch(() => {});
+
+}
+
+
+document.getElementById(
+    "closeScan"
+).onclick = () => {
+
+    stopScanner();
+
+    scanModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+async function openHistory(){
+
+    historyModal.classList.add(
+        "show"
+    );
+
+    const container =
+        document.getElementById(
+            "historyList"
+        );
+
+    container.innerHTML =
+        "Memuat history...";
+
+
+    let rows = [];
+
+
+    for(const item of items){
+
+        try{
+
+            const snapshot =
+                await db
+                    .collection("barang")
+                    .doc(item.id)
+                    .collection("history")
+                    .orderBy(
+                        "timestamp",
+                        "desc"
+                    )
+                    .limit(50)
+                    .get();
+
+
+            snapshot.forEach(doc => {
+
+                const data =
+                    doc.data();
+
+
+                rows.push({
+
+                    kode:item.kode,
+
+                    nama:item.nama,
+
+                    ...data
+
+                });
+
+            });
+
+        }
+        catch(error){
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    rows.sort(
+        (a,b) => {
+
+            const ta =
+                a.timestamp
+                ? a.timestamp.toMillis()
+                : 0;
+
+            const tb =
+                b.timestamp
+                ? b.timestamp.toMillis()
+                : 0;
+
+            return tb - ta;
+
+        }
+    );
+
+
+    if(rows.length === 0){
+
+        container.innerHTML =
+            "Belum ada transaksi.";
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        rows.map(row => {
+
+            const waktu =
+                row.timestamp
+                ? row.timestamp
+                    .toDate()
+                    .toLocaleString(
+                        "id-ID"
+                    )
+                : "-";
+
+
+            const tipe =
+                row.type === "in"
+                ? "MASUK"
+                : "KELUAR";
+
+
+            return `
+
+                <div style="
+                    padding:14px;
+                    border-bottom:1px solid #e5e7eb;
+                ">
+
+                    <strong>
+                        ${escapeHtml(row.kode)}
+                    </strong>
+
+                    -
+                    ${escapeHtml(row.nama)}
+
+                    <br>
+
+                    <strong>
+                        ${tipe}
+                    </strong>
+
+                    :
+                    ${row.qty}
+
+                    <br>
+
+                    Stock:
+                    ${row.stock_before}
+                    →
+                    ${row.stock_after}
+
+                    <br>
+
+                    Operator:
+                    ${escapeHtml(row.operator || "-")}
+
+                    <br>
+
+                    Keterangan:
+                    ${escapeHtml(row.note || "-")}
+
+                    <br>
+
+                    <small>
+                        ${waktu}
+                    </small>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+}
+
+
+document.getElementById(
+    "closeHistory"
+).onclick = () => {
+
+    historyModal.classList.remove(
+        "show"
+    );
+
+};
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+function showMessage(
+    text,
+    type
+){
+
+    const message =
+        document.getElementById(
+            "message"
+        );
+
+
+    message.textContent =
+        text;
+
+    message.className =
+        "message show " +
+        type;
+
+
+    setTimeout(
+        () => {
+
+            message.className =
+                "message";
+
+        },
+        3000
+    );
+
+}
+
+
+/* =====================================================
+   ESCAPE HTML
+===================================================== */
+
+function escapeHtml(value){
+
+    return String(value)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+if(
+    sessionStorage.getItem(
+        "stockBarangLogin"
+    ) === "true"
+){
+
+    loadItems();
+
+}
+
 </script>
+
 </body>
+
 </html>
