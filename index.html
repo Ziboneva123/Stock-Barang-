@@ -1,4926 +1,547 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Barang</title>
 
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>Inventory Database</title>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore-compat.js"></script>
 
 <style>
-
-*{
-    box-sizing:border-box;
-}
-
-html{
-    font-family:Arial,Helvetica,sans-serif;
-}
-
-body{
-    margin:0;
-    background:#f4f6f8;
-    color:#222;
-}
-
-/* =====================================================
-   LOGIN
-===================================================== */
-
-#loginScreen{
-    position:fixed;
-    inset:0;
-    z-index:99999;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-    background:#1f2937;
-}
-
-.login-card{
-    width:100%;
-    max-width:630px;
-    background:white;
-    border-radius:28px;
-    padding:48px 50px 40px;
-    box-shadow:0 20px 60px rgba(0,0,0,.25);
-    text-align:center;
-}
-
-.login-card h1{
-    margin:0;
-    color:#1f2937;
-    font-size:36px;
-}
-
-.login-subtitle{
-    margin:14px 0 35px;
-    color:#64748b;
-    font-size:20px;
-}
-
-#loginPassword{
-    width:100%;
-    height:70px;
-    padding:0 20px;
-    border:1px solid #cbd5e1;
-    border-radius:14px;
-    outline:none;
-    font-size:22px;
-    text-align:center;
-}
-
-#loginPassword:focus{
-    border-color:#2563eb;
-    box-shadow:0 0 0 3px rgba(37,99,235,.12);
-}
-
-.password-wrapper{position:relative;width:100%;}
-.password-wrapper #loginPassword{padding-right:60px;}
-.toggle-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:62px;height:45px;border:0;border-radius:9px;background:transparent;color:#475569;font-size:14px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.toggle-password:hover{background:#f1f5f9;}
-
-#loginButton{
-    width:100%;
-    height:70px;
-    margin-top:24px;
-    border:0;
-    border-radius:14px;
-    background:#2563eb;
-    color:white;
-    font-size:22px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-#loginButton:active{
-    transform:scale(.98);
-}
-
-#loginError{
-    min-height:24px;
-    margin-top:14px;
-    color:#dc2626;
-    font-weight:bold;
-}
-
-.developer-contact{
-    margin-top:20px;
-    color:#64748b;
-    font-size:15px;
-    line-height:1.7;
-}
-
-.developer-contact strong{
-    color:#1f2937;
-}
-
-#websiteContent{
-    display:none;
-}
-
-/* =====================================================
-   HEADER
-===================================================== */
-
-header{
-    background:#1f2937;
-    color:white;
-    padding:30px 70px;
-    text-align:center;
-}
-
-header h1{
-    margin:0;
-    font-size:34px;
-}
-
-header p{
-    margin:8px 0 0;
-    color:#d1d5db;
-    font-size:19px;
-}
-
-/* =====================================================
-   MENU
-===================================================== */
-
-.menu-button{
-    position:fixed;
-    top:16px;
-    right:16px;
-    z-index:1001;
-    padding:13px 18px;
-    border:0;
-    border-radius:12px;
-    background:white;
-    color:#111827;
-    font-size:16px;
-    font-weight:bold;
-    box-shadow:0 4px 15px rgba(0,0,0,.2);
-}
-
-.drawer{
-    position:fixed;
-    top:0;
-    right:-380px;
-    width:350px;
-    max-width:90%;
-    height:100vh;
-    background:white;
-    z-index:1000;
-    padding:25px 20px;
-    box-shadow:-8px 0 25px rgba(0,0,0,.2);
-    transition:.25s;
-    overflow:auto;
-}
-
-.drawer.open{
-    right:0;
-}
-
-.drawer h2{
-    margin-top:0;
-    color:#1f2937;
-}
-
-.menu-item{
-    display:block;
-    width:100%;
-    padding:17px 10px;
-    border:0;
-    border-bottom:1px solid #e5e7eb;
-    background:white;
-    text-align:left;
-    font-size:17px;
-    color:#111827;
-}
-
-.menu-item:hover{
-    background:#f3f4f6;
-}
-
-.overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.45);
-    z-index:999;
-}
-
-.overlay.show{
-    display:block;
-}
-
-/* =====================================================
-   CONTAINER
-===================================================== */
-
-.container{
-    width:94%;
-    max-width:1400px;
-    margin:25px auto 50px;
-}
-
-/* =====================================================
-   SEARCH
-===================================================== */
-
-.search-box{
-    background:white;
-    padding:18px;
-    border-radius:16px;
-    margin-bottom:20px;
-    box-shadow:0 4px 15px rgba(0,0,0,.07);
-}
-
-.search-box input{
-    width:100%;
-    padding:16px;
-    border:1px solid #cbd5e1;
-    border-radius:10px;
-    font-size:18px;
-    outline:none;
-}
-
-/* =====================================================
-   DASHBOARD
-===================================================== */
-
-.stats{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:15px;
-    margin-bottom:20px;
-}
-
-.stat{
-    background:white;
-    padding:20px;
-    border-radius:15px;
-    box-shadow:0 4px 15px rgba(0,0,0,.06);
-    cursor:pointer;
-    transition:.2s;
-}
-
-.stat:hover{
-    transform:translateY(-2px);
-    box-shadow:0 7px 20px rgba(0,0,0,.1);
-}
-
-.stat-title{
-    color:#64748b;
-    font-size:17px;
-}
-
-.stat-value{
-    margin-top:7px;
-    font-size:34px;
-    font-weight:bold;
-}
-
-.stat-ok{
-    border-left:5px solid #15803d;
-}
-
-.stat-low{
-    border-left:5px solid #d97706;
-}
-
-.stat-empty{
-    border-left:5px solid #dc2626;
-}
-
-.stat-restock{
-    border-left:5px solid #7c3aed;
-}
-
-/* =====================================================
-   FILTER RESULT
-===================================================== */
-
-.filter-info{
-    display:none;
-    background:#e0e7ff;
-    color:#3730a3;
-    padding:14px 18px;
-    border-radius:10px;
-    margin-bottom:15px;
-    font-weight:bold;
-}
-
-.filter-info.show{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-}
-
-.clear-filter{
-    border:0;
-    background:#3730a3;
-    color:white;
-    padding:8px 12px;
-    border-radius:7px;
-    font-weight:bold;
-}
-
-/* =====================================================
-   TABLE
-===================================================== */
-
-.table-wrap{
-    background:white;
-    border-radius:16px;
-    overflow:auto;
-    box-shadow:0 4px 15px rgba(0,0,0,.07);
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    min-width:1000px;
-}
-
-th{
-    background:#374151;
-    color:white;
-    padding:15px;
-    text-align:left;
-}
-
-td{
-    padding:14px;
-    border-bottom:1px solid #e5e7eb;
-}
-
-.status-ok{
-    color:#15803d;
-    font-weight:bold;
-}
-
-.status-low{
-    color:#d97706;
-    font-weight:bold;
-}
-
-.status-empty{
-    color:#dc2626;
-    font-weight:bold;
-}
-
-/* =====================================================
-   BUTTON
-===================================================== */
-
-.actions{
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-}
-
-.btn{
-    border:0;
-    border-radius:8px;
-    padding:9px 12px;
-    font-weight:bold;
-    color:white;
-}
-
-.btn-in{
-    background:#15803d;
-}
-
-.btn-out{
-    background:#dc2626;
-}
-
-.btn-edit{
-    background:#475569;
-}
-
-.btn-delete{
-    background:#991b1b;
-}
-
-.btn-primary{
-    background:#2563eb;
-    color:white;
-    border:0;
-    border-radius:8px;
-    padding:12px 16px;
-    font-weight:bold;
-}
-
-.btn-success{
-    background:#15803d;
-    color:white;
-    border:0;
-    border-radius:8px;
-    padding:12px 16px;
-    font-weight:bold;
-}
-
-.btn-light{
-    background:#e5e7eb;
-    color:#111827;
-    border:0;
-    border-radius:8px;
-    padding:12px 16px;
-    font-weight:bold;
-}
-
-/* =====================================================
-   MODAL
-===================================================== */
-
-.modal{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:1100;
-    background:rgba(0,0,0,.5);
-    align-items:center;
-    justify-content:center;
-    padding:15px;
-}
-
-.modal.show{
-    display:flex;
-}
-
-.modal-card{
-    width:min(900px,100%);
-    max-height:92vh;
-    overflow:auto;
-    background:white;
-    border-radius:16px;
-    padding:22px;
-}
-
-.modal-card.small{
-    width:min(550px,100%);
-}
-
-.modal-card h2{
-    margin-top:0;
-    color:#1f2937;
-}
-
-.form-group{
-    margin-bottom:14px;
-}
-
-.form-group label{
-    display:block;
-    margin-bottom:6px;
-    font-weight:bold;
-}
-
-.form-group input,
-.form-group select{
-    width:100%;
-    padding:12px;
-    border:1px solid #cbd5e1;
-    border-radius:8px;
-    font-size:16px;
-    outline:none;
-}
-
-.modal-actions{
-    display:flex;
-    gap:10px;
-    justify-content:flex-end;
-    margin-top:18px;
-}
-
-/* =====================================================
-   AVAILABLE STOCK
-===================================================== */
-
-.available-stock{
-    background:#eff6ff;
-    border:1px solid #bfdbfe;
-    color:#1e40af;
-    padding:14px;
-    border-radius:10px;
-    margin-bottom:15px;
-    font-size:17px;
-    font-weight:bold;
-}
-
-.stock-number{
-    font-size:26px;
-}
-
-/* =====================================================
-   IMPORT
-===================================================== */
-
-.import-info{
-    background:#f8fafc;
-    border:1px solid #e2e8f0;
-    border-radius:10px;
-    padding:14px;
-    margin-bottom:15px;
-    line-height:1.6;
-}
-
-.excel-preview{
-    overflow:auto;
-    max-height:400px;
-    margin-top:15px;
-}
-
-.excel-preview table{
-    min-width:700px;
-}
-
-/* =====================================================
-   HISTORY
-===================================================== */
-
-.history-summary{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:10px;
-    margin-bottom:15px;
-}
-
-.history-box{
-    background:#f8fafc;
-    border-radius:10px;
-    padding:15px;
-    text-align:center;
-}
-
-.history-box strong{
-    display:block;
-    font-size:25px;
-    margin-top:5px;
-}
-
-/* =====================================================
-   MESSAGE
-===================================================== */
-
-.message{
-    position:fixed;
-    left:50%;
-    bottom:20px;
-    transform:translateX(-50%);
-    z-index:2000;
-    padding:13px 20px;
-    border-radius:9px;
-    color:white;
-    display:none;
-    max-width:90%;
-    text-align:center;
-}
-
-.message.show{
-    display:block;
-}
-
-.message.ok{
-    background:#15803d;
-}
-
-.message.error{
-    background:#b91c1c;
-}
-
-/* =====================================================
-   FOOTER
-===================================================== */
-
-footer{
-    text-align:center;
-    color:#6b7280;
-    padding:25px;
-    font-size:16px;
-}
-
-/* =====================================================
-   QR CODE
-===================================================== */
-
-.btn-qr{
-    background:#7c3aed;
-}
-
-.qr-code-box{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:20px;
-    margin:15px 0;
-    background:#fff;
-    border:1px solid #e2e8f0;
-    border-radius:12px;
-}
-
-.qr-detail{
-    text-align:center;
-    line-height:1.7;
-    color:#475569;
-}
-
-#qrReader{
-    width:100%;
-    max-width:520px;
-    margin:0 auto;
-}
-
-.scan-result{
-    background:#f8fafc;
-    border:1px solid #e2e8f0;
-    border-radius:12px;
-    padding:16px;
-    margin-top:15px;
-}
-
-.scan-row{
-    display:flex;
-    justify-content:space-between;
-    gap:15px;
-    padding:8px 0;
-    border-bottom:1px solid #e5e7eb;
-}
-
-.scan-row:last-child{border-bottom:0;}
-
-@media(max-width:700px){
-
-    .search-row{
-        flex-direction:column;
-        align-items:stretch;
-    }
-
-    .search-scan-button{
-        width:100%;
-    }
-
-
-    .scan-row{flex-direction:column;gap:2px;}
-}
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1f2937}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:9999;background:#1f2937;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:min(620px,100%);background:#fff;border-radius:24px;padding:40px 35px;text-align:center;box-shadow:0 20px 60px #0004}
+.login-card h1{margin:0;font-size:34px}
+.login-card p{color:#64748b;margin:12px 0 28px}
+.login-card input{width:100%;height:60px;border:1px solid #cbd5e1;border-radius:12px;padding:0 18px;text-align:center;font-size:20px}
+.login-card button{width:100%;height:60px;margin-top:18px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;font-size:20px}
+#error{min-height:24px;color:#dc2626;font-weight:bold;margin-top:12px}
+
+/* HEADER */
+header{background:#1f2937;color:#fff;padding:28px 70px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{margin:8px 0 0;color:#d1d5db}
+
+/* MENU */
+.menu-btn{position:fixed;right:16px;top:16px;z-index:1001;border:0;border-radius:10px;background:#fff;padding:11px 16px;font-weight:bold;box-shadow:0 4px 15px #0003}
+.drawer{position:fixed;right:-350px;top:0;width:330px;max-width:90%;height:100vh;background:#fff;z-index:1000;padding:25px 18px;box-shadow:-8px 0 25px #0003;transition:.25s;overflow:auto}
+.drawer.open{right:0}
+.drawer h2{margin-top:0}
+.menu-item{width:100%;border:0;border-bottom:1px solid #e5e7eb;background:#fff;text-align:left;padding:16px 10px}
+.menu-item:hover{background:#f3f4f6}
+.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:999}
+.overlay.show{display:block}
+
+/* MAIN */
+.container{width:94%;max-width:1400px;margin:25px auto 50px}
+.search{background:#fff;padding:16px;border-radius:14px;box-shadow:0 4px 15px #0000000d;margin-bottom:18px}
+.search input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 15px #0000000d;border-left:5px solid #15803d;cursor:pointer}
+.stat.low{border-color:#d97706}.stat.empty{border-color:#dc2626}.stat.restock{border-color:#7c3aed}
+.stat-title{color:#64748b}.stat-value{font-size:32px;font-weight:bold;margin-top:6px}
+
+/* TABLE */
+.table-wrap{background:#fff;border-radius:14px;overflow:auto;box-shadow:0 4px 15px #0000000d}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:#374151;color:#fff;padding:13px;text-align:left}
+td{padding:12px;border-bottom:1px solid #e5e7eb}
+.ok{color:#15803d;font-weight:bold}.low-text{color:#d97706;font-weight:bold}.empty-text{color:#dc2626;font-weight:bold}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.btn{border:0;border-radius:7px;padding:8px 10px;color:#fff;font-weight:bold}
+.green{background:#15803d}.red{background:#991b1b}.blue{background:#2563eb}.gray{background:#475569}.purple{background:#7c3aed}.orange{background:#d97706}
+footer{text-align:center;color:#64748b;padding:25px}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:2000;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.card{background:#fff;width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:22px}
+.card h2{margin-top:0}
+.group{margin-bottom:13px}.group label{display:block;font-weight:bold;margin-bottom:5px}
+.group input,.group select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.light{background:#e5e7eb;color:#111827;border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
+
+/* TOAST */
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:5000;padding:12px 18px;border-radius:9px;color:#fff;background:#15803d;display:none}
+.toast.show{display:block}.toast.err{background:#b91c1c}
+
+/* MOBILE */
 @media(max-width:800px){
-
-    header{
-        padding:35px 70px 28px 20px;
-    }
-
-    header h1{
-        font-size:28px;
-    }
-
-    header p{
-        font-size:16px;
-    }
-
-    .stats{
-        grid-template-columns:1fr;
-    }
-
-    .drawer{
-        width:320px;
-    }
-
-    .container{
-        width:94%;
-    }
-
-    .login-card{
-        padding:42px 25px 35px;
-        border-radius:25px;
-    }
-
-    .login-card h1{
-        font-size:30px;
-    }
-
-    .login-subtitle{
-        font-size:18px;
-    }
-
-    #loginPassword,
-    #loginButton{
-        height:65px;
-    }
-
-    .history-summary{
-        grid-template-columns:1fr;
-    }
-
+ header{padding:32px 70px 25px 18px}
+ header h1{font-size:27px}
+ .stats{grid-template-columns:1fr 1fr}
 }
-
-
-.qr-pdf-progress{
-    position:fixed;
-    inset:0;
-    z-index:3000;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    background:rgba(0,0,0,.5);
-    padding:20px;
+@media(max-width:520px){
+ .stats{grid-template-columns:1fr}
+ .login-card{padding:32px 22px}
 }
-.qr-pdf-progress.show{display:flex;}
-.qr-pdf-progress-card{
-    width:min(420px,100%);
-    background:white;
-    border-radius:16px;
-    padding:25px;
-    text-align:center;
-    box-shadow:0 15px 45px rgba(0,0,0,.25);
-}
-.qr-pdf-progress-title{
-    font-size:20px;
-    font-weight:bold;
-    color:#1f2937;
-}
-.qr-pdf-progress-text{
-    margin-top:10px;
-    color:#64748b;
-}
-
 </style>
-
 </head>
 
 <body>
-<div id="allQrGenerator"
-     style="position:fixed;left:-10000px;top:-10000px;width:320px;height:320px;background:white;"></div>
-
-
-
-<!-- =====================================================
-     LOGIN
-===================================================== -->
 
 <div id="loginScreen">
-
-    <div class="login-card">
-
-        <h1>
-            INVENTORY DATABASE
-        </h1>
-
-        <div class="login-subtitle">
-            Masukkan password untuk melanjutkan
-        </div>
-
-        <div class="password-wrapper">
-
-            <input
-                id="loginPassword"
-                type="password"
-                placeholder="Password"
-                autocomplete="off">
-
-            <button
-                type="button"
-                id="togglePassword"
-                class="toggle-password"
-                aria-label="Buka password">
-
-                Buka
-
-            </button>
-
-        </div>
-
-        <button id="loginButton">
-            MASUK
-        </button>
-
-        <div id="loginError"></div>
-
-        <div class="developer-contact">
-
-            Belum punya Password ?<br>
-
-            hub Developer :
-            <strong>
-                Nugroho Kunto Aji
-            </strong>
-
-        </div>
-
-    </div>
-
+  <div class="login-card">
+    <h1>STOCK BARANG</h1>
+    <p>Masukkan password untuk melanjutkan</p>
+    <input id="loginPassword" type="password" placeholder="Password" autocomplete="off">
+    <button id="loginBtn">MASUK</button>
+    <div id="error"></div>
+    <small>Created by : Nugroho Kunto Aji</small>
+  </div>
 </div>
 
-
-<!-- =====================================================
-     WEBSITE
-===================================================== -->
-
-<div id="websiteContent">
-
+<div id="app" class="hidden">
 
 <header>
-
-    <h1>
-        STOCK SPAREPART
-    </h1>
-
-    <p>
-        Database Sparepart &amp; Inventory
-    </p>
-
+  <h1>STOCK BARANG</h1>
+  <p>Database Sparepart &amp; Inventory</p>
 </header>
 
+<button class="menu-btn" id="menuBtn">MENU</button>
+<div class="overlay" id="overlay"></div>
 
-<button
-    class="menu-button"
-    id="menuButton">
-
-    MENU
-
-</button>
-
-
-<div
-    class="overlay"
-    id="overlay">
-</div>
-
-
-<aside
-    class="drawer"
-    id="drawer">
-
-    <h2>MENU</h2>
-
-    <button class="menu-item" data-menu="data">
-        Data Sparepart
-    </button>
-
-    <button class="menu-item" data-menu="add">
-        Tambah Sparepart
-    </button>
-
-    <button class="menu-item" data-menu="import">
-        Import Excel
-    </button>
-
-    <button class="menu-item" data-menu="export">
-        Export Excel
-    </button>
-
-    <button
-        class="menu-item"
-        data-menu="downloadAllQR">
-
-        Download Semua QR
-
-    </button>
-
-    <button class="menu-item" data-menu="in">
-        Barang Masuk
-    </button>
-
-    <button class="menu-item" data-menu="out">
-        Barang Keluar
-    </button>
-
-    <button class="menu-item" data-menu="history">
-        History Transaksi
-    </button>
-
-    <button class="menu-item" data-menu="scan">
-        Scan QR Code
-    </button>
-
+<aside class="drawer" id="drawer">
+  <h2>MENU</h2>
+  <button class="menu-item" data-action="add">âž• Tambah Sparepart</button>
+  <button class="menu-item" data-action="in">ðŸ“¥ Barang Masuk</button>
+  <button class="menu-item" data-action="out">ðŸ“¤ Barang Keluar</button>
+  <button class="menu-item" data-action="history">ðŸ“‹ History Transaksi</button>
+  <button class="menu-item" data-action="export">ðŸ“Š Export Excel</button>
+  <button class="menu-item" data-action="logout">ðŸ”’ Keluar</button>
 </aside>
-
 
 <main class="container">
 
-
-<section class="search-box">
-
-    <div class="search-row">
-
-        <input
-            id="search"
-            type="search"
-            placeholder="Cari kode, nama atau lokasi sparepart...">
-
-        <button
-            type="button"
-            id="searchScanQrButton"
-            class="search-scan-button">
-
-            SCAN QR
-
-        </button>
-
-    </div>
-
+<section class="search">
+  <input id="search" type="search" placeholder="Cari kode, nama, atau lokasi sparepart...">
 </section>
-
-
-<!-- =====================================================
-     DASHBOARD
-===================================================== -->
 
 <section class="stats">
-
-
-    <div
-        class="stat"
-        id="statOK">
-
-        <div class="stat-title">
-            Status OK
-        </div>
-
-        <div
-            class="stat-value"
-            id="okItems">
-
-            0
-
-        </div>
-
-    </div>
-
-
-    <div
-        class="stat stat-low"
-        id="statLOW">
-
-        <div class="stat-title">
-            Stock LOW
-        </div>
-
-        <div
-            class="stat-value"
-            id="lowItems">
-
-            0
-
-        </div>
-
-    </div>
-
-
-    <div
-        class="stat stat-empty"
-        id="statHABIS">
-
-        <div class="stat-title">
-            Stock HABIS
-        </div>
-
-        <div
-            class="stat-value"
-            id="emptyItems">
-
-            0
-
-        </div>
-
-    </div>
-
-
-    <div
-        class="stat stat-restock"
-        id="statRESTOCK">
-
-        <div class="stat-title">
-            Perlu Restock
-        </div>
-
-        <div
-            class="stat-value"
-            id="restockItems">
-
-            0
-
-        </div>
-
-    </div>
-
+  <div class="stat" id="statOK"><div class="stat-title">Status OK</div><div class="stat-value" id="okCount">0</div></div>
+  <div class="stat low" id="statLOW"><div class="stat-title">Stock LOW</div><div class="stat-value" id="lowCount">0</div></div>
+  <div class="stat empty" id="statEMPTY"><div class="stat-title">Stock HABIS</div><div class="stat-value" id="emptyCount">0</div></div>
+  <div class="stat restock" id="statRESTOCK"><div class="stat-title">Perlu Restock</div><div class="stat-value" id="restockCount">0</div></div>
 </section>
 
-
-<div
-    class="filter-info"
-    id="filterInfo">
-
-    <span id="filterText"></span>
-
-    <button
-        class="clear-filter"
-        id="clearFilter">
-
-        Tampilkan Semua
-
-    </button>
-
-</div>
-
-
-<section class="table-wrap">
-
+<div class="table-wrap">
 <table>
-
 <thead>
-
 <tr>
-
-<th>Kode</th>
-<th>Nama Sparepart</th>
-<th>Lokasi</th>
-<th>Stock</th>
-<th>Min. Stock</th>
-<th>Status</th>
-<th>Aksi</th>
-
+<th>Kode</th><th>Nama Sparepart</th><th>Lokasi</th><th>Stock</th><th>Min. Stock</th><th>Status</th><th>Aksi</th>
 </tr>
-
 </thead>
-
 <tbody id="stockBody">
-
-<tr>
-
-<td
-    colspan="7"
-    style="text-align:center;padding:30px">
-
-    Memuat data...
-
-</td>
-
-</tr>
-
+<tr><td colspan="7" style="text-align:center;padding:30px">Memuat data...</td></tr>
 </tbody>
-
 </table>
-
-</section>
+</div>
 
 </main>
 
-
-<footer>
-    Created by : Nugroho Kunto Aji
-</footer>
-
-
-<!-- =====================================================
-     ADD / EDIT
-===================================================== -->
-
-<div
-    class="modal"
-    id="itemModal">
-
-<div class="modal-card small">
-
-<h2 id="itemTitle">
-    Tambah Sparepart
-</h2>
-
-
-<div class="form-group">
-
-<label>Kode Sparepart</label>
-
-<input
-    id="itemCode"
-    type="text"
-    placeholder="Contoh: BRG001">
-
+<footer>Created by : Nugroho Kunto Aji</footer>
 </div>
 
-
-<div class="form-group">
-
-<label>Nama Sparepart</label>
-
-<input
-    id="itemName"
-    type="text">
-
-</div>
-
-
-<div class="form-group">
-
-<label>Lokasi</label>
-
-<input
-    id="itemLocation"
-    type="text">
-
-</div>
-
-
-<div class="form-group">
-
-<label>Stock</label>
-
-<input
-    id="itemQty"
-    type="number"
-    min="0"
-    value="0">
-
-</div>
-
-
-<div class="form-group">
-
-<label>Minimum Stock</label>
-
-<input
-    id="itemMin"
-    type="number"
-    min="0"
-    value="0">
-
-</div>
-
-
-<div class="modal-actions">
-
-<button
-    class="btn-light"
-    id="cancelItem">
-
-    Batal
-
-</button>
-
-<button
-    class="btn-primary"
-    id="saveItem">
-
-    Simpan
-
-</button>
-
-</div>
-
+<!-- ITEM MODAL -->
+<div class="modal" id="itemModal">
+<div class="card">
+<h2 id="itemTitle">Tambah Sparepart</h2>
+<div class="group"><label>Kode Sparepart</label><input id="code"></div>
+<div class="group"><label>Nama Sparepart</label><input id="name"></div>
+<div class="group"><label>Lokasi</label><input id="location"></div>
+<div class="group"><label>Stock</label><input id="stock" type="number" min="0" value="0"></div>
+<div class="group"><label>Minimum Stock</label><input id="minStock" type="number" min="0" value="0"></div>
+<div class="modal-actions"><button class="light" onclick="closeModal('itemModal')">Batal</button><button class="btn blue" id="saveItem">Simpan</button></div>
 </div>
 </div>
 
-
-<!-- =====================================================
-     TRANSACTION
-===================================================== -->
-
-<div
-    class="modal"
-    id="transactionModal">
-
-<div class="modal-card small">
-
-<h2 id="transactionTitle">
-    Barang Masuk
-</h2>
-
-
-<div class="form-group">
-
-<label>Kode Sparepart</label>
-
-<select id="transactionCode"></select>
-
-</div>
-
-
-<div
-    class="available-stock"
-    id="availableStock">
-
-    Stock tersedia:
-    <span
-        class="stock-number"
-        id="availableStockNumber">
-        0
-    </span>
-
-</div>
-
-
-<div class="form-group">
-
-<label>Jumlah</label>
-
-<input
-    id="transactionQty"
-    type="number"
-    min="1"
-    value="1">
-
-</div>
-
-
-<div class="form-group">
-
-<label>Operator</label>
-
-<input
-    id="transactionOperator"
-    type="text">
-
-</div>
-
-
-<div class="form-group">
-
-<label>Keterangan</label>
-
-<input
-    id="transactionNote"
-    type="text">
-
-</div>
-
-
-<div class="modal-actions">
-
-<button
-    class="btn-light"
-    id="cancelTransaction">
-
-    Batal
-
-</button>
-
-<button
-    class="btn-primary"
-    id="saveTransaction">
-
-    Simpan
-
-</button>
-
-</div>
-
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="transactionModal">
+<div class="card">
+<h2 id="transactionTitle">Barang Masuk</h2>
+<div class="group"><label>Sparepart</label><select id="transactionItem"></select></div>
+<div class="group"><label>Jumlah</label><input id="transactionQty" type="number" min="1" value="1"></div>
+<div class="group"><label>Operator</label><input id="operator"></div>
+<div class="group"><label>Keterangan</label><input id="note"></div>
+<div class="modal-actions"><button class="light" onclick="closeModal('transactionModal')">Batal</button><button class="btn blue" id="saveTransaction">Simpan</button></div>
 </div>
 </div>
 
-
-<!-- =====================================================
-     IMPORT EXCEL
-===================================================== -->
-
-<div
-    class="modal"
-    id="importModal">
-
-<div class="modal-card">
-
-<h2>
-    Import Excel
-</h2>
-
-
-<div class="import-info">
-
-Format kolom Excel:
-
-<br><br>
-
-<strong>
-Kode | Nama Sparepart | Lokasi | Stock | Min. Stock
-</strong>
-
-<br><br>
-
-Kode yang sudah ada akan
-<strong>di-update</strong>.
-
-<br>
-
-Kode baru akan
-<strong>ditambahkan</strong>.
-
-<br>
-
-Data lainnya tidak dihapus.
-
+<!-- HISTORY MODAL -->
+<div class="modal" id="historyModal">
+<div class="card">
+<h2>History Transaksi</h2>
+<div class="table-wrap">
+<table style="min-width:700px">
+<thead><tr><th>Waktu</th><th>Kode</th><th>Jenis</th><th>Jumlah</th><th>Operator</th><th>Keterangan</th></tr></thead>
+<tbody id="historyBody"></tbody>
+</table>
 </div>
-
-
-<div class="form-group">
-
-<label>
-    Pilih File Excel
-</label>
-
-<input
-    id="excelFile"
-    type="file"
-    accept=".xlsx,.xls">
-
-</div>
-
-
-<div id="excelPreview"></div>
-
-
-<div class="modal-actions">
-
-<button
-    class="btn-light"
-    id="cancelImport">
-
-    Batal
-
-</button>
-
-<button
-    class="btn-success"
-    id="importButton"
-    disabled>
-
-    Import ke Firebase
-
-</button>
-
-</div>
-
+<div class="modal-actions"><button class="light" onclick="closeModal('historyModal')">Tutup</button></div>
 </div>
 </div>
 
-
-<!-- =====================================================
-     HISTORY
-===================================================== -->
-
-<div
-    class="modal"
-    id="historyModal">
-
-<div class="modal-card">
-
-<h2>
-    History Transaksi
-</h2>
-
-
-<div class="form-group">
-
-<label>
-    Sparepart
-</label>
-
-<select id="historyCode"></select>
-
-</div>
-
-
-<div id="historyContent">
-    Pilih sparepart.
-</div>
-
-
-<div class="modal-actions">
-
-<button
-    class="btn-light"
-    id="cancelHistory">
-
-    Tutup
-
-</button>
-
-</div>
-
+<!-- DELETE PASSWORD MODAL -->
+<div class="modal" id="deleteModal">
+<div class="card">
+<h2>Konfirmasi Hapus</h2>
+<p>Masukkan password untuk menghapus barang.</p>
+<div class="group"><label>Password</label><input id="deletePassword" type="password" autocomplete="off"></div>
+<div class="modal-actions"><button class="light" onclick="closeModal('deleteModal')">Batal</button><button class="btn red" id="confirmDelete">Hapus</button></div>
 </div>
 </div>
 
-
-<!-- =====================================================
-     SEARCH QR SCANNER
-===================================================== -->
-
-<div class="modal" id="searchScanModal">
-
-    <div class="modal-card small">
-
-        <h2>Scan QR untuk Pencarian</h2>
-
-        <p style="color:#64748b;">
-            Arahkan kamera ke QR Code sparepart.
-        </p>
-
-        <div id="searchQrReader"></div>
-
-        <div id="searchScanMessage"
-             style="margin-top:15px;text-align:center;color:#64748b;">
-        </div>
-
-        <div class="modal-actions">
-
-            <button class="btn-light" id="cancelSearchScan">
-                Tutup
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
-     QR CODE MODAL
-===================================================== -->
-
-<div class="modal" id="qrModal">
-
-    <div class="modal-card small">
-
-        <h2 id="qrTitle">QR Code Sparepart</h2>
-
-        <div id="qrCode" class="qr-code-box"></div>
-
-        <div id="qrDetail" class="qr-detail"></div>
-
-        <div class="modal-actions">
-
-            <button class="btn-light" id="printQr">
-                Cetak QR
-            </button>
-
-            <button class="btn-light" id="cancelQr">
-                Tutup
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- =====================================================
-     SCAN QR MODAL
-===================================================== -->
-
-<div class="modal" id="scanModal">
-
-    <div class="modal-card small">
-
-        <h2>Scan QR Code</h2>
-
-        <p style="color:#64748b;">Arahkan kamera ke QR Code sparepart.</p>
-
-        <div id="qrReader"></div>
-
-        <div id="scanResult" class="scan-result" style="display:none;"></div>
-
-        <div class="modal-actions">
-            <button class="btn-light" id="cancelScan">Tutup</button>
-        </div>
-
-    </div>
-
-</div>
-
-<div
-    class="message"
-    id="message">
-</div>
-
-
-</div>
-
-
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
-
-<script type="module">
-
-import {
-    initializeApp
-}
-from
-"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-
-
-import {
-
-    getFirestore,
-    collection,
-    getDocs,
-    getDoc,
-    doc,
-    setDoc,
-    updateDoc,
-    deleteDoc,
-    addDoc,
-    query,
-    where,
-    serverTimestamp,
-    runTransaction
-
-}
-from
-"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-
-/* =====================================================
-   LOGIN
-===================================================== */
-
-const PASSWORD =
-    "ziboneva";
-
-/* =====================================================
-   PASSWORD HAPUS BARANG
-   Bisa diganti kapan saja di sini.
-===================================================== */
-
-const DELETE_PASSWORD =
-    "ziboneva";
-
-
-const loginScreen =
-    document.getElementById(
-        "loginScreen"
-    );
-
-
-const websiteContent =
-    document.getElementById(
-        "websiteContent"
-    );
-
-
-const loginPassword =
-    document.getElementById(
-        "loginPassword"
-    );
-
-
-const loginButton =
-    document.getElementById(
-        "loginButton"
-    );
-
-
-const loginError =
-    document.getElementById(
-        "loginError"
-    );
-
-
-function login(){
-
-    if(
-        loginPassword.value.trim() === PASSWORD
-    ){
-
-        sessionStorage.setItem(
-            "inventoryLogin",
-            "true"
-        );
-
-        loginScreen.style.display =
-            "none";
-
-        websiteContent.style.display =
-            "block";
-
-    }
-    else{
-
-        loginError.textContent =
-            "Password salah.";
-
-        loginPassword.value = "";
-
-        loginPassword.focus();
-
-    }
-
-}
-
-
-loginButton.addEventListener(
-    "click",
-    login
-);
-
-/* =====================================================
-   SESSION LOGIN
-===================================================== */
-
-if(
-    sessionStorage.getItem("inventoryLogin") === "true"
-){
-    loginScreen.style.display = "none";
-    websiteContent.style.display = "block";
-}
-
-/* =====================================================
-   LIHAT / SEMBUNYIKAN PASSWORD
-===================================================== */
-
-const togglePassword = document.getElementById("togglePassword");
-
-if(togglePassword){
-    togglePassword.addEventListener("click", function(){
-        if(loginPassword.type === "password"){
-            loginPassword.type = "text";
-            togglePassword.textContent = "Tutup";
-            togglePassword.setAttribute("aria-label", "Tutup password");
-        }else{
-            loginPassword.type = "password";
-            togglePassword.textContent = "Buka";
-            togglePassword.setAttribute("aria-label", "Buka password");
-        }
-    });
-}
-
-
-loginPassword.addEventListener(
-    "keydown",
-    function(e){
-
-        if(e.key === "Enter"){
-            login();
-        }
-
-    }
-);
-
-
-/* =====================================================
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+/* =========================================================
    FIREBASE
-===================================================== */
-
+========================================================= */
 const firebaseConfig = {
-
-    apiKey:
-        "AIzaSyB4ea4a-Q2wNWagzatBWx6DuEgmyLKTjOs",
-
-    authDomain:
-        "stock-sparepart-a66cf.firebaseapp.com",
-
-    projectId:
-        "stock-sparepart-a66cf",
-
-    storageBucket:
-        "stock-sparepart-a66cf.firebasestorage.app",
-
-    messagingSenderId:
-        "1064348530987",
-
-    appId:
-        "1:1064348530987:web:299b60f0db04e5a904ed6e",
-
-    measurementId:
-        "G-RNF9ZEXF6X"
-
+  apiKey: "AIzaSyBoiMwWZSrpvBbS4pCoFwpQ6PYXnqldCr4",
+  authDomain: "stock-barang-0001.firebaseapp.com",
+  projectId: "stock-barang-0001",
+  storageBucket: "stock-barang-0001.firebasestorage.app",
+  messagingSenderId: "498765128466",
+  appId: "1:498765128466:web:0bcaa98e5b832a152109cb"
 };
 
-
-const app =
-    initializeApp(
-        firebaseConfig
-    );
-
-
-const db =
-    getFirestore(app);
-
-
-const stockRef =
-    collection(
-        db,
-        "spareparts"
-    );
-
-
-const transactionRef =
-    collection(
-        db,
-        "transactions"
-    );
-
-
-let items = [];
-
-let editingCode = null;
-
-let transactionMode = "in";
-
-let excelRows = [];
-
-let dashboardFilter = "";
-
-
-/* =====================================================
-   HELPER
-===================================================== */
-
-function $(id){
-    return document.getElementById(id);
-}
-
-
-function showMessage(
-    text,
-    type="ok"
-){
-
-    const el =
-        $("message");
-
-    el.textContent =
-        text;
-
-    el.className =
-        "message show " + type;
-
-    setTimeout(
-        function(){
-
-            el.className =
-                "message";
-
-        },
-        3500
-    );
-
-}
-
-
-function escapeHtml(value){
-
-    return String(
-        value ?? ""
-    )
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;")
-    .replaceAll('"',"&quot;")
-    .replaceAll("'","&#039;");
-
-}
-
-
-/* =====================================================
-   FIRESTORE KEY
-===================================================== */
-
-function firestoreKey(code){
-
-    return encodeURIComponent(
-        String(code).trim()
-    );
-
-}
-
-
-/* =====================================================
-   STATUS
-===================================================== */
-
-function getStatus(item){
-
-    const qty =
-        Number(item.qty || 0);
-
-    const min =
-        Number(item.minqty || 0);
-
-
-    if(qty <= 0){
-
-        return {
-            text:"HABIS",
-            className:"status-empty",
-            type:"empty"
-        };
-
-    }
-
-
-    if(qty <= min){
-
-        return {
-            text:"LOW",
-            className:"status-low",
-            type:"low"
-        };
-
-    }
-
-
-    return {
-        text:"OK",
-        className:"status-ok",
-        type:"ok"
-    };
-
-}
-
-
-/* =====================================================
-   LOAD DATA
-===================================================== */
-
-async function loadItems(){
-
-    try{
-
-        const snap =
-            await getDocs(
-                stockRef
-            );
-
-
-        items =
-            snap.docs.map(
-                function(d){
-
-                    const data =
-                        d.data();
-
-                    return {
-
-                        firestoreId:d.id,
-
-                        code:
-                            data.code ||
-                            decodeURIComponent(d.id),
-
-                        name:
-                            data.name || "",
-
-                        lokasi:
-                            data.lokasi || "",
-
-                        qty:
-                            Number(data.qty || 0),
-
-                        minqty:
-                            Number(data.minqty || 0)
-
-                    };
-
-                }
-            );
-
-
-        items.sort(
-            function(a,b){
-
-                return String(a.code)
-                    .localeCompare(
-                        String(b.code)
-                    );
-
-            }
-        );
-
-
-        updateDashboard();
-
-        renderTable();
-
-        updateSelects();
-
-    }
-    catch(error){
-
-        console.error(error);
-
-        $("stockBody").innerHTML = `
-
-        <tr>
-
-        <td
-            colspan="7"
-            style="
-            text-align:center;
-            color:#b91c1c;
-            padding:30px">
-
-            Gagal mengambil data Firebase.
-
-            <br><br>
-
-            ${escapeHtml(error.message)}
-
-        </td>
-
-        </tr>
-
-        `;
-
-    }
-
-}
-
-
-/* =====================================================
-   DASHBOARD
-===================================================== */
-
-function updateDashboard(){
-
-    const ok =
-        items.filter(
-            x => getStatus(x).type === "ok"
-        ).length;
-
-
-    const low =
-        items.filter(
-            x => getStatus(x).type === "low"
-        ).length;
-
-
-    const empty =
-        items.filter(
-            x => getStatus(x).type === "empty"
-        ).length;
-
-
-    const restock =
-        items.filter(
-            x =>
-                Number(x.qty || 0)
-                <=
-                Number(x.minqty || 0)
-        ).length;
-
-
-    $("okItems").textContent =
-        ok;
-
-    $("lowItems").textContent =
-        low;
-
-    $("emptyItems").textContent =
-        empty;
-
-    $("restockItems").textContent =
-        restock;
-
-}
-
-
-/* =====================================================
-   FILTER DASHBOARD
-===================================================== */
-
-function setDashboardFilter(filter){
-
-    dashboardFilter =
-        filter;
-
-
-    if(!filter){
-
-        $("filterInfo")
-            .classList.remove("show");
-
-        $("filterText")
-            .textContent = "";
-
-    }
-    else{
-
-        let text = "";
-
-        if(filter === "ok"){
-            text = "Menampilkan Stock OK";
-        }
-
-        if(filter === "low"){
-            text = "Menampilkan Stock LOW";
-        }
-
-        if(filter === "empty"){
-            text = "Menampilkan Stock HABIS";
-        }
-
-        if(filter === "restock"){
-            text = "Menampilkan Sparepart yang Perlu Restock";
-        }
-
-        $("filterText")
-            .textContent = text;
-
-        $("filterInfo")
-            .classList.add("show");
-
-    }
-
-
-    renderTable();
-
-}
-
-
-/* =====================================================
-   RENDER TABLE
-===================================================== */
-
-function renderTable(){
-
-    const search =
-        $("search")
-        .value
-        .trim()
-        .toLowerCase();
-
-
-    let filtered =
-        items.filter(
-            function(item){
-
-                return (
-
-                    String(item.code)
-                        .toLowerCase()
-                        .includes(search)
-
-                    ||
-
-                    String(item.name)
-                        .toLowerCase()
-                        .includes(search)
-
-                    ||
-
-                    String(item.lokasi)
-                        .toLowerCase()
-                        .includes(search)
-
-                );
-
-            }
-        );
-
-
-    if(dashboardFilter){
-
-        filtered =
-            filtered.filter(
-                function(item){
-
-                    const status =
-                        getStatus(item);
-
-
-                    if(
-                        dashboardFilter === "ok"
-                    ){
-
-                        return status.type === "ok";
-
-                    }
-
-
-                    if(
-                        dashboardFilter === "low"
-                    ){
-
-                        return status.type === "low";
-
-                    }
-
-
-                    if(
-                        dashboardFilter === "empty"
-                    ){
-
-                        return status.type === "empty";
-
-                    }
-
-
-                    if(
-                        dashboardFilter === "restock"
-                    ){
-
-                        return Number(item.qty || 0)
-                            <=
-                            Number(item.minqty || 0);
-
-                    }
-
-
-                    return true;
-
-                }
-            );
-
-    }
-
-
-    if(filtered.length === 0){
-
-        $("stockBody").innerHTML = `
-
-        <tr>
-
-        <td
-            colspan="7"
-            style="
-            text-align:center;
-            padding:30px">
-
-            Tidak ada data sparepart.
-
-        </td>
-
-        </tr>
-
-        `;
-
-        return;
-
-    }
-
-
-    $("stockBody").innerHTML =
-
-        filtered.map(
-            function(item){
-
-                const status =
-                    getStatus(item);
-
-
-                return `
-
-                <tr>
-
-                    <td>
-                        ${escapeHtml(item.code)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(item.name)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(item.lokasi)}
-                    </td>
-
-                    <td>
-                        <strong>
-                            ${item.qty}
-                        </strong>
-                    </td>
-
-                    <td>
-                        ${item.minqty}
-                    </td>
-
-                    <td class="${status.className}">
-                        ${status.text}
-                    </td>
-
-                    <td>
-
-                        <div class="actions">
-
-                            <button
-                                class="btn btn-in"
-                                data-action="in"
-                                data-code="${escapeHtml(item.code)}">
-
-                                Masuk
-
-                            </button>
-
-                            <button
-                                class="btn btn-out"
-                                data-action="out"
-                                data-code="${escapeHtml(item.code)}">
-
-                                Keluar
-
-                            </button>
-
-                            <button
-                                class="btn btn-edit"
-                                data-action="edit"
-                                data-code="${escapeHtml(item.code)}">
-
-                                Edit
-
-                            </button>
-
-                            <button
-                                class="btn btn-qr"
-                                data-action="qr"
-                                data-code="${escapeHtml(item.code)}">
-
-                                QR
-
-                            </button>
-
-                            <button
-                                class="btn btn-delete"
-                                data-action="delete"
-                                data-code="${escapeHtml(item.code)}">
-
-                                Hapus
-
-                            </button>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                `;
-
-            }
-        )
-        .join("");
-
-}
-
-
-/* =====================================================
-   SELECT
-===================================================== */
-
-function updateSelects(){
-
-    const options =
-        items.map(
-            function(item){
-
-                return `
-
-                <option
-                    value="${escapeHtml(item.code)}">
-
-                    ${escapeHtml(item.code)}
-                    -
-                    ${escapeHtml(item.name)}
-
-                </option>
-
-                `;
-
-            }
-        )
-        .join("");
-
-
-    $("transactionCode")
-        .innerHTML =
-        options;
-
-
-    $("historyCode")
-        .innerHTML =
-        `<option value="">
-            -- Pilih Sparepart --
-        </option>`
-        +
-        options;
-
-}
-
-
-/* =====================================================
-   MODAL
-===================================================== */
-
-function openModal(id){
-    $(id).classList.add("show");
-}
-
-
-function closeModal(id){
-    $(id).classList.remove("show");
-}
-
-
-/* =====================================================
-   ADD
-===================================================== */
-
-function openAdd(){
-
-    editingCode = null;
-
-    $("itemTitle")
-        .textContent =
-        "Tambah Sparepart";
-
-    $("itemCode").value = "";
-
-    $("itemName").value = "";
-
-    $("itemLocation").value = "";
-
-    $("itemQty").value = 0;
-
-    $("itemMin").value = 0;
-
-    $("itemCode").disabled = false;
-
-    openModal("itemModal");
-
-}
-
-
-/* =====================================================
-   EDIT
-===================================================== */
-
-function openEdit(code){
-
-    const item =
-        items.find(
-            x =>
-                String(x.code)
-                ===
-                String(code)
-        );
-
-
-    if(!item){
-
-        showMessage(
-            "Data tidak ditemukan.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    editingCode =
-        item.code;
-
-
-    $("itemTitle")
-        .textContent =
-        "Edit Sparepart";
-
-
-    $("itemCode").value =
-        item.code;
-
-
-    $("itemName").value =
-        item.name;
-
-
-    $("itemLocation").value =
-        item.lokasi;
-
-
-    $("itemQty").value =
-        item.qty;
-
-
-    $("itemMin").value =
-        item.minqty;
-
-
-    $("itemCode").disabled =
-        true;
-
-
-    openModal("itemModal");
-
-}
-
-
-/* =====================================================
-   SAVE ITEM
-===================================================== */
-
-async function saveItem(){
-
-    const code =
-        $("itemCode")
-        .value
-        .trim();
-
-
-    const name =
-        $("itemName")
-        .value
-        .trim();
-
-
-    const lokasi =
-        $("itemLocation")
-        .value
-        .trim();
-
-
-    const qty =
-        Number($("itemQty").value);
-
-
-    const minqty =
-        Number($("itemMin").value);
-
-
-    if(!code){
-
-        showMessage(
-            "Kode sparepart wajib diisi.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if(!name){
-
-        showMessage(
-            "Nama sparepart wajib diisi.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if(qty < 0 || minqty < 0){
-
-        showMessage(
-            "Stock tidak boleh negatif.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    try{
-
-        if(editingCode){
-
-            const safeId =
-                firestoreKey(
-                    editingCode
-                );
-
-
-            await updateDoc(
-                doc(
-                    db,
-                    "spareparts",
-                    safeId
-                ),
-                {
-
-                    name:name,
-
-                    lokasi:lokasi,
-
-                    qty:qty,
-
-                    minqty:minqty,
-
-                    updatedAt:
-                        serverTimestamp()
-
-                }
-            );
-
-
-            showMessage(
-                "Sparepart berhasil diperbarui."
-            );
-
-        }
-        else{
-
-            const safeId =
-                firestoreKey(code);
-
-
-            const ref =
-                doc(
-                    db,
-                    "spareparts",
-                    safeId
-                );
-
-
-            const existing =
-                await getDoc(ref);
-
-
-            if(existing.exists()){
-
-                showMessage(
-                    "Kode sparepart sudah ada.",
-                    "error"
-                );
-
-                return;
-
-            }
-
-
-            await setDoc(
-                ref,
-                {
-
-                    code:code,
-
-                    name:name,
-
-                    lokasi:lokasi,
-
-                    qty:qty,
-
-                    minqty:minqty,
-
-                    createdAt:
-                        serverTimestamp()
-
-                }
-            );
-
-
-            showMessage(
-                "Sparepart berhasil ditambahkan."
-            );
-
-        }
-
-
-        closeModal("itemModal");
-
-        await loadItems();
-
-    }
-    catch(error){
-
-        console.error(error);
-
-        showMessage(
-            "Gagal menyimpan: " +
-            error.message,
-            "error"
-        );
-
-    }
-
-}
-
-
-/* =====================================================
-   DELETE
-===================================================== */
-
-async function deleteItem(code){
-
-    /* ================================================
-       PASSWORD HAPUS
-    ================================================ */
-
-    const password =
-        prompt(
-            "Masukkan password untuk menghapus barang:\n\n" +
-            "Kode : " + code
-        );
-
-    /* Batal */
-    if(password === null){
-        return;
-    }
-
-    /* Password salah */
-    if(password !== DELETE_PASSWORD){
-
-        showMessage(
-            "Password hapus salah. Barang tidak dihapus.",
-            "error"
-        );
-
-        return;
-    }
-
-    /* Konfirmasi terakhir */
-    if(
-        !confirm(
-            "Apakah Anda yakin ingin menghapus?\n\n" +
-            "Kode : " + code
-        )
-    ){
-        return;
-    }
-
-
-    try{
-
-        const q =
-            query(
-                stockRef,
-                where(
-                    "code",
-                    "==",
-                    code
-                )
-            );
-
-
-        const snap =
-            await getDocs(q);
-
-
-        if(!snap.empty){
-
-            for(
-                const d
-                of snap.docs
-            ){
-
-                await deleteDoc(
-                    d.ref
-                );
-
-            }
-
-        }
-        else{
-
-            const safeId =
-                firestoreKey(code);
-
-            const ref =
-                doc(
-                    db,
-                    "spareparts",
-                    safeId
-                );
-
-            const check =
-                await getDoc(ref);
-
-            if(!check.exists()){
-
-                showMessage(
-                    "Data tidak ditemukan.",
-                    "error"
-                );
-
-                return;
-
-            }
-
-            await deleteDoc(ref);
-
-        }
-
-
-        showMessage(
-            "Sparepart berhasil dihapus."
-        );
-
-        await loadItems();
-
-    }
-    catch(error){
-
-        console.error(error);
-
-        showMessage(
-            "Gagal menghapus: " +
-            error.message,
-            "error"
-        );
-
-    }
-
-}
-
-
-/* =====================================================
-   TRANSACTION
-===================================================== */
-
-function updateAvailableStock(){
-
-    const code =
-        $("transactionCode").value;
-
-
-    const item =
-        items.find(
-            x =>
-                String(x.code)
-                ===
-                String(code)
-        );
-
-
-    const stock =
-        item
-        ? Number(item.qty || 0)
-        : 0;
-
-
-    $("availableStockNumber")
-        .textContent =
-        stock;
-
-
-    if(
-        transactionMode === "out"
-    ){
-
-        $("availableStock")
-            .style.background =
-            stock <= 0
-            ? "#fee2e2"
-            : "#eff6ff";
-
-    }
-    else{
-
-        $("availableStock")
-            .style.background =
-            "#f0fdf4";
-
-    }
-
-}
-
-
-function openTransaction(
-    mode,
-    code=""
-){
-
-    transactionMode =
-        mode;
-
-
-    $("transactionTitle")
-        .textContent =
-        mode === "in"
-        ? "Barang Masuk"
-        : "Barang Keluar";
-
-
-    updateSelects();
-
-
-    if(code){
-
-        $("transactionCode")
-            .value =
-            code;
-
-    }
-
-
-    $("transactionQty").value = 1;
-
-    $("transactionOperator").value = "";
-
-    $("transactionNote").value = "";
-
-
-    updateAvailableStock();
-
-
-    openModal(
-        "transactionModal"
-    );
-
-}
-
-
-/* =====================================================
-   SAVE TRANSACTION
-===================================================== */
-
-async function saveTransaction(){
-
-    const code =
-        $("transactionCode").value;
-
-
-    const qty =
-        Number(
-            $("transactionQty").value
-        );
-
-
-    const operator =
-        $("transactionOperator")
-        .value
-        .trim();
-
-
-    const note =
-        $("transactionNote")
-        .value
-        .trim();
-
-
-    if(!code){
-
-        showMessage(
-            "Pilih sparepart.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if(qty <= 0){
-
-        showMessage(
-            "Jumlah harus lebih dari 0.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    if(!operator){
-
-        showMessage(
-            "Nama operator wajib diisi.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    try{
-
-        const safeId =
-            firestoreKey(code);
-
-
-        const itemRef =
-            doc(
-                db,
-                "spareparts",
-                safeId
-            );
-
-
-        let newQty = 0;
-
-
-        await runTransaction(
-            db,
-            async function(transaction){
-
-                const snap =
-                    await transaction.get(
-                        itemRef
-                    );
-
-
-                if(!snap.exists()){
-
-                    throw new Error(
-                        "Sparepart tidak ditemukan."
-                    );
-
-                }
-
-
-                const data =
-                    snap.data();
-
-
-                const oldQty =
-                    Number(
-                        data.qty || 0
-                    );
-
-
-                if(
-                    transactionMode === "in"
-                ){
-
-                    newQty =
-                        oldQty + qty;
-
-                }
-                else{
-
-                    newQty =
-                        oldQty - qty;
-
-
-                    if(newQty < 0){
-
-                        throw new Error(
-                            "Stock tidak mencukupi."
-                        );
-
-                    }
-
-                }
-
-
-                transaction.update(
-                    itemRef,
-                    {
-
-                        qty:newQty,
-
-                        updatedAt:
-                            serverTimestamp()
-
-                    }
-                );
-
-            }
-        );
-
-
-        await addDoc(
-            transactionRef,
-            {
-
-                code:code,
-
-                type:transactionMode,
-
-                qty:qty,
-
-                operator:operator,
-
-                note:note,
-
-                createdAt:
-                    serverTimestamp()
-
-            }
-        );
-
-
-        closeModal(
-            "transactionModal"
-        );
-
-
-        showMessage(
-            transactionMode === "in"
-            ? "Barang masuk berhasil disimpan."
-            : "Barang keluar berhasil disimpan."
-        );
-
-
-        await loadItems();
-
-    }
-    catch(error){
-
-        console.error(error);
-
-        showMessage(
-            "Gagal menyimpan transaksi: " +
-            error.message,
-            "error"
-        );
-
-    }
-
-}
-
-
-/* =====================================================
-   HISTORY
-===================================================== */
-
-async function loadHistory(){
-
-    const code =
-        $("historyCode").value;
-
-
-    if(!code){
-
-        $("historyContent")
-            .innerHTML =
-            "Pilih sparepart.";
-
-        return;
-
-    }
-
-
-    try{
-
-        const snap =
-            await getDocs(
-                transactionRef
-            );
-
-
-        const data =
-            snap.docs
-            .map(
-                d => ({
-                    id:d.id,
-                    ...d.data()
-                })
-            )
-            .filter(
-                x =>
-                    x.code === code
-            );
-
-
-        data.sort(
-            function(a,b){
-
-                const aTime =
-                    a.createdAt?.seconds || 0;
-
-                const bTime =
-                    b.createdAt?.seconds || 0;
-
-                return bTime - aTime;
-
-            }
-        );
-
-
-        if(data.length === 0){
-
-            $("historyContent")
-                .innerHTML =
-                "<p>Belum ada transaksi.</p>";
-
-            return;
-
-        }
-
-
-        let masuk = 0;
-        let keluar = 0;
-
-
-        data.forEach(
-            function(x){
-
-                if(x.type === "in"){
-                    masuk += Number(x.qty || 0);
-                }
-                else{
-                    keluar += Number(x.qty || 0);
-                }
-
-            }
-        );
-
-
-        let html = `
-
-        <div class="history-summary">
-
-            <div class="history-box">
-
-                Total Transaksi
-
-                <strong>
-                    ${data.length}
-                </strong>
-
-            </div>
-
-            <div class="history-box">
-
-                Barang Masuk
-
-                <strong>
-                    ${masuk}
-                </strong>
-
-            </div>
-
-            <div class="history-box">
-
-                Barang Keluar
-
-                <strong>
-                    ${keluar}
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <div class="table-wrap">
-
-        <table>
-
-        <thead>
-
-        <tr>
-
-        <th>Tanggal</th>
-        <th>Jenis</th>
-        <th>Jumlah</th>
-        <th>Operator</th>
-        <th>Keterangan</th>
-
-        </tr>
-
-        </thead>
-
-        <tbody>
-        `;
-
-
-        data.forEach(
-            function(item){
-
-                let date = "-";
-
-
-                if(
-                    item.createdAt &&
-                    item.createdAt.toDate
-                ){
-
-                    date =
-                        item.createdAt
-                        .toDate()
-                        .toLocaleString(
-                            "id-ID"
-                        );
-
-                }
-
-
-                html += `
-
-                <tr>
-
-                    <td>
-                        ${escapeHtml(date)}
-                    </td>
-
-                    <td>
-                        ${
-                            item.type === "in"
-                            ? "MASUK"
-                            : "KELUAR"
-                        }
-                    </td>
-
-                    <td>
-                        ${item.qty}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.operator
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.note || "-"
-                        )}
-                    </td>
-
-                </tr>
-
-                `;
-
-            }
-        );
-
-
-        html += `
-
-        </tbody>
-
-        </table>
-
-        </div>
-
-        `;
-
-
-        $("historyContent")
-            .innerHTML =
-            html;
-
-    }
-    catch(error){
-
-        console.error(error);
-
-        $("historyContent")
-            .innerHTML =
-            "Gagal mengambil history: " +
-            escapeHtml(
-                error.message
-            );
-
-    }
-
-}
-
-
-/* =====================================================
-   IMPORT EXCEL
-===================================================== */
-
-$("excelFile")
-.addEventListener(
-    "change",
-    async function(){
-
-        const file =
-            this.files[0];
-
-
-        if(!file){
-
-            $("importButton")
-                .disabled =
-                true;
-
-            return;
-
-        }
-
-
-        try{
-
-            const buffer =
-                await file.arrayBuffer();
-
-
-            const workbook =
-                XLSX.read(
-                    buffer,
-                    {
-                        type:"array"
-                    }
-                );
-
-
-            const sheet =
-                workbook.Sheets[
-                    workbook.SheetNames[0]
-                ];
-
-
-            const rows =
-                XLSX.utils.sheet_to_json(
-                    sheet,
-                    {
-                        defval:""
-                    }
-                );
-
-
-            excelRows =
-                rows
-                .map(
-                    function(row){
-
-                        return {
-
-                            code:
-                                String(
-                                    row["Kode"]
-                                    ??
-                                    row["kode"]
-                                    ??
-                                    ""
-                                ).trim(),
-
-                            name:
-                                String(
-                                    row["Nama Sparepart"]
-                                    ??
-                                    row["Nama"]
-                                    ??
-                                    ""
-                                ).trim(),
-
-                            lokasi:
-                                String(
-                                    row["Lokasi"]
-                                    ??
-                                    row["lokasi"]
-                                    ??
-                                    ""
-                                ).trim(),
-
-                            qty:
-                                Number(
-                                    row["Stock"]
-                                    ??
-                                    0
-                                ),
-
-                            minqty:
-                                Number(
-                                    row["Min. Stock"]
-                                    ??
-                                    row["Min Stock"]
-                                    ??
-                                    0
-                                )
-
-                        };
-
-                    }
-                )
-                .filter(
-                    x =>
-                        x.code !== ""
-                );
-
-
-            let html = `
-
-            <div class="excel-preview">
-
-            <table>
-
-            <thead>
-
-            <tr>
-
-            <th>Kode</th>
-            <th>Nama</th>
-            <th>Lokasi</th>
-            <th>Stock</th>
-            <th>Min. Stock</th>
-
-            </tr>
-
-            </thead>
-
-            <tbody>
-            `;
-
-
-            excelRows.forEach(
-                function(row){
-
-                    html += `
-
-                    <tr>
-
-                    <td>
-                        ${escapeHtml(row.code)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(row.name)}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(row.lokasi)}
-                    </td>
-
-                    <td>
-                        ${row.qty}
-                    </td>
-
-                    <td>
-                        ${row.minqty}
-                    </td>
-
-                    </tr>
-
-                    `;
-
-                }
-            );
-
-
-            html += `
-
-            </tbody>
-
-            </table>
-
-            </div>
-
-            <p>
-                Total data:
-                <strong>
-                    ${excelRows.length}
-                </strong>
-            </p>
-
-            `;
-
-
-            $("excelPreview")
-                .innerHTML =
-                html;
-
-
-            $("importButton")
-                .disabled =
-                excelRows.length === 0;
-
-        }
-        catch(error){
-
-            console.error(error);
-
-            showMessage(
-                "Gagal membaca Excel.",
-                "error"
-            );
-
-        }
-
-    }
-);
-
-
-/* =====================================================
-   IMPORT FIREBASE
-===================================================== */
-
-$("importButton")
-.addEventListener(
-    "click",
-    async function(){
-
-        if(
-            excelRows.length === 0
-        ){
-            return;
-        }
-
-
-        try{
-
-            this.disabled = true;
-
-            this.textContent =
-                "Mengimport...";
-
-
-            let count = 0;
-
-
-            for(
-                const row
-                of excelRows
-            ){
-
-                const safeId =
-                    firestoreKey(
-                        row.code
-                    );
-
-
-                const ref =
-                    doc(
-                        db,
-                        "spareparts",
-                        safeId
-                    );
-
-
-                const existing =
-                    await getDoc(ref);
-
-
-                if(existing.exists()){
-
-                    await updateDoc(
-                        ref,
-                        {
-
-                            code:row.code,
-
-                            name:row.name,
-
-                            lokasi:row.lokasi,
-
-                            qty:row.qty,
-
-                            minqty:row.minqty,
-
-                            updatedAt:
-                                serverTimestamp()
-
-                        }
-                    );
-
-                }
-                else{
-
-                    await setDoc(
-                        ref,
-                        {
-
-                            code:row.code,
-
-                            name:row.name,
-
-                            lokasi:row.lokasi,
-
-                            qty:row.qty,
-
-                            minqty:row.minqty,
-
-                            createdAt:
-                                serverTimestamp()
-
-                        }
-                    );
-
-                }
-
-
-                count++;
-
-            }
-
-
-            showMessage(
-                count +
-                " data berhasil diimport."
-            );
-
-
-            excelRows = [];
-
-            $("excelFile").value = "";
-
-            $("excelPreview").innerHTML = "";
-
-            $("importButton").disabled = true;
-
-            $("importButton").textContent =
-                "Import ke Firebase";
-
-
-            closeModal(
-                "importModal"
-            );
-
-
-            await loadItems();
-
-        }
-        catch(error){
-
-            console.error(error);
-
-            this.disabled = false;
-
-            this.textContent =
-                "Import ke Firebase";
-
-
-            showMessage(
-                "Import gagal: " +
-                error.message,
-                "error"
-            );
-
-        }
-
-    }
-);
-
-
-/* =====================================================
-   EXPORT
-===================================================== */
-
-function exportExcel(){
-
-    if(items.length === 0){
-
-        showMessage(
-            "Tidak ada data.",
-            "error"
-        );
-
-        return;
-
-    }
-
-
-    const data =
-        items.map(
-            function(item){
-
-                return {
-
-                    "Kode":
-                        item.code,
-
-                    "Nama Sparepart":
-                        item.name,
-
-                    "Lokasi":
-                        item.lokasi,
-
-                    "Stock":
-                        item.qty,
-
-                    "Min. Stock":
-                        item.minqty,
-
-                    "Status":
-                        getStatus(item).text
-
-                };
-
-            }
-        );
-
-
-    const worksheet =
-        XLSX.utils.json_to_sheet(
-            data
-        );
-
-
-    const workbook =
-        XLSX.utils.book_new();
-
-
-    XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "Sparepart"
-    );
-
-
-    XLSX.writeFile(
-        workbook,
-        "Inventory_Sparepart.xlsx"
-    );
-
-
-    showMessage(
-        "Excel berhasil dibuat."
-    );
-
-}
-
-
-/* =====================================================
-   SEARCH BAR QR SCANNER
-===================================================== */
-
-let searchQrScanner = null;
-let searchQrScannerRunning = false;
-let searchQrScanHandled = false;
-
-function stopSearchQrScanner(){
-
-    if(searchQrScanner && searchQrScannerRunning){
-
-        searchQrScanner.stop()
-        .then(function(){
-
-            searchQrScanner.clear();
-            searchQrScannerRunning=false;
-
-        })
-        .catch(function(){
-
-            searchQrScannerRunning=false;
-
-        });
-
-    }
-
-}
-
-function closeSearchQrModal(){
-
-    stopSearchQrScanner();
-    closeModal("searchScanModal");
-
-}
-
-function startSearchQrScanner(){
-
-    searchQrScanHandled=false;
-
-    $("searchScanMessage").textContent =
-        "Memulai kamera...";
-
-    openModal("searchScanModal");
-
-    setTimeout(async function(){
-
-        if(searchQrScannerRunning){
-            return;
-        }
-
-        if(typeof Html5Qrcode === "undefined"){
-
-            $("searchScanMessage").innerHTML = `
-                <strong style="color:#b91c1c;">
-                    Scanner QR belum termuat.
-                </strong>
-                <br><br>
-                Periksa koneksi internet lalu refresh halaman.
-            `;
-
-            return;
-        }
-
-        try{
-
-            searchQrScanner =
-                new Html5Qrcode("searchQrReader");
-
-            /*
-             * Minta daftar kamera.
-             * Ini lebih kompatibel pada Android
-             * dibanding langsung memakai facingMode.
-             */
-            const cameras =
-                await Html5Qrcode.getCameras();
-
-            if(!cameras || cameras.length === 0){
-
-                throw new Error(
-                    "Kamera tidak ditemukan."
-                );
-
-            }
-
-            /*
-             * Pilih kamera belakang jika tersedia.
-             */
-            let cameraId =
-                cameras[0].id;
-
-            const backCamera =
-                cameras.find(
-                    function(camera){
-
-                        return /back|rear|environment/i
-                            .test(
-                                camera.label || ""
-                            );
-
-                    }
-                );
-
-            if(backCamera){
-
-                cameraId =
-                    backCamera.id;
-
-            }
-            else if(cameras.length > 1){
-
-                /*
-                 * Pada beberapa HP label kamera
-                 * kosong. Kamera terakhir biasanya
-                 * kamera belakang.
-                 */
-                cameraId =
-                    cameras[cameras.length - 1].id;
-
-            }
-
-            await searchQrScanner.start(
-                cameraId,
-
-                {
-                    fps:10,
-
-                    qrbox:{
-                        width:250,
-                        height:250
-                    },
-
-                    aspectRatio:1.0
-                },
-
-                function(decodedText){
-
-                    if(searchQrScanHandled){
-                        return;
-                    }
-
-                    searchQrScanHandled=true;
-
-                    const code =
-                        String(
-                            decodedText
-                        ).trim();
-
-                    /*
-                     * Hasil scan masuk ke pencarian.
-                     */
-                    $("search").value =
-                        code;
-
-                    /*
-                     * Tabel langsung difilter.
-                     */
-                    renderTable();
-
-                    closeSearchQrModal();
-
-                    const found =
-                        items.some(
-                            function(item){
-
-                                return String(
-                                    item.code
-                                ).trim()
-                                ===
-                                code;
-
-                            }
-                        );
-
-                    if(found){
-
-                        showMessage(
-                            "QR terbaca: " + code
-                        );
-
-                    }
-                    else{
-
-                        showMessage(
-                            "QR terbaca, tetapi kode " +
-                            code +
-                            " tidak ditemukan.",
-                            "error"
-                        );
-
-                    }
-
-                },
-
-                function(){
-
-                    /*
-                     * Progress scan tidak ditampilkan.
-                     */
-
-                }
-            );
-
-            searchQrScannerRunning =
-                true;
-
-            $("searchScanMessage").textContent =
-                "Arahkan kamera ke QR Code sparepart.";
-
-        }
-        catch(error){
-
-            console.error(
-                "SEARCH QR CAMERA ERROR:",
-                error
-            );
-
-            let message =
-                "Kamera tidak dapat dibuka.";
-
-            if(
-                error &&
-                error.message
-            ){
-
-                message =
-                    error.message;
-
-            }
-
-            $("searchScanMessage").innerHTML = `
-                <strong style="color:#b91c1c;">
-                    Kamera tidak dapat dibuka.
-                </strong>
-                <br><br>
-                ${escapeHtml(message)}
-                <br><br>
-                Jika muncul permintaan izin kamera,
-                pilih <strong>Izinkan</strong>.
-            `;
-
-        }
-
-    },300);
-
-}
-
-
-
-/* =====================================================
-   QR CODE
-===================================================== */
-
-let qrScanner = null;
-let qrScannerRunning = false;
-let currentQrItem = null;
-
-function openQr(code){
-
-    const item = items.find(function(x){
-        return String(x.code) === String(code);
-    });
-
-    if(!item){
-        showMessage("Data sparepart tidak ditemukan.","error");
-        return;
-    }
-
-    currentQrItem = item;
-
-    $("qrTitle").textContent = "QR Code - " + item.code;
-    $("qrCode").innerHTML = "";
-    $("qrDetail").innerHTML = `
-        <strong>${escapeHtml(item.code)}</strong><br>
-        ${escapeHtml(item.name)}<br>
-        Lokasi: ${escapeHtml(item.lokasi || "-")}<br>
-        Stock: ${item.qty}<br>
-        Status: ${getStatus(item).text}
-    `;
-
-    openModal("qrModal");
-
-    setTimeout(function(){
-        new QRCode($("qrCode"),{
-            text:String(item.code),
-            width:220,
-            height:220,
-            correctLevel:QRCode.CorrectLevel.H
-        });
-    },100);
-}
-
-function stopQrScanner(){
-    if(qrScanner && qrScannerRunning){
-        qrScanner.stop().then(function(){
-            qrScanner.clear();
-            qrScannerRunning=false;
-        }).catch(function(error){
-            console.warn("QR scanner stop:",error);
-            qrScannerRunning=false;
-        });
-    }
-}
-
-function showScannedItem(code){
-
-    const scannedCode = String(code).trim();
-
-    const item = items.find(function(x){
-        return String(x.code).trim() === scannedCode;
-    });
-
-    $("scanResult").style.display="block";
-
-    if(!item){
-        $("scanResult").innerHTML = `
-            <strong style="color:#b91c1c;">Sparepart tidak ditemukan.</strong><br>
-            Kode QR: ${escapeHtml(scannedCode)}
-        `;
-        return;
-    }
-
-    stopQrScanner();
-
-    const status=getStatus(item);
-
-    $("scanResult").innerHTML = `
-        <div class="scan-row"><strong>Kode</strong><span>${escapeHtml(item.code)}</span></div>
-        <div class="scan-row"><strong>Nama</strong><span>${escapeHtml(item.name)}</span></div>
-        <div class="scan-row"><strong>Lokasi</strong><span>${escapeHtml(item.lokasi || "-")}</span></div>
-        <div class="scan-row"><strong>Stock tersedia</strong><span>${item.qty}</span></div>
-        <div class="scan-row"><strong>Min. Stock</strong><span>${item.minqty}</span></div>
-        <div class="scan-row"><strong>Status</strong><span class="${status.className}">${status.text}</span></div>
-        <div class="modal-actions">
-            <button class="btn btn-in" id="scanInButton">Barang Masuk</button>
-            <button class="btn btn-out" id="scanOutButton">Barang Keluar</button>
-        </div>
-    `;
-
-    $("scanInButton").addEventListener("click",function(){
-        closeModal("scanModal");
-        openTransaction("in",item.code);
-    });
-
-    $("scanOutButton").addEventListener("click",function(){
-        closeModal("scanModal");
-        openTransaction("out",item.code);
-    });
-}
-
-function startQrScanner(){
-
-    $("scanResult").style.display="none";
-    $("scanResult").innerHTML="";
-    openModal("scanModal");
-
-    setTimeout(function(){
-
-        if(qrScannerRunning) return;
-
-        if(typeof Html5Qrcode === "undefined"){
-            $("scanResult").style.display="block";
-            $("scanResult").innerHTML="Library scanner belum termuat. Refresh halaman lalu coba lagi.";
-            return;
-        }
-
-        qrScanner=new Html5Qrcode("qrReader");
-
-        qrScanner.start(
-            {facingMode:"environment"},
-            {fps:10,qrbox:{width:250,height:250}},
-            function(decodedText){showScannedItem(decodedText);},
-            function(){ }
-        ).then(function(){
-            qrScannerRunning=true;
-        }).catch(function(error){
-            console.error("QR CAMERA ERROR:",error);
-            $("scanResult").style.display="block";
-            $("scanResult").innerHTML=`
-                <strong style="color:#b91c1c;">Kamera tidak dapat dibuka.</strong><br><br>
-                Pastikan izin kamera diberikan dan website dibuka melalui HTTPS.
-            `;
-        });
-
-    },300);
-}
-
-function printQr(){
-
-    if(!currentQrItem) return;
-
-    const canvas=$("qrCode").querySelector("canvas");
-    const img=$("qrCode").querySelector("img");
-    const src=canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
-
-    if(!src){
-        showMessage("QR belum siap dicetak.","error");
-        return;
-    }
-
-    const item=currentQrItem;
-    const win=window.open("","_blank","width=500,height=650");
-
-    if(!win){
-        showMessage("Popup diblokir browser.","error");
-        return;
-    }
-
-    win.document.write(`<!DOCTYPE html><html><head><title>QR ${escapeHtml(item.code)}</title>
-    <style>body{font-family:Arial;text-align:center;padding:30px}img{width:260px;height:260px}h2{margin-bottom:8px}p{color:#475569}</style>
-    </head><body><h2>${escapeHtml(item.code)}</h2><p>${escapeHtml(item.name)}</p><img src="${src}"><p>Lokasi: ${escapeHtml(item.lokasi || "-")}</p>
-<div class="qr-pdf-progress" id="qrPdfProgress">
-    <div class="qr-pdf-progress-card">
-        <div class="qr-pdf-progress-title">Membuat PDF QR Code</div>
-        <div class="qr-pdf-progress-text" id="qrPdfProgressText">
-            Menyiapkan data...
-        </div>
-    </div>
-</div>
-
-</body></html>`);
-    win.document.close();
-    setTimeout(function(){win.focus();win.print();},500);
-}
-
-/* =====================================================
-   TABLE ACTION
-===================================================== */
-
-$("stockBody")
-.addEventListener(
-    "click",
-    function(event){
-
-        const button =
-            event.target.closest(
-                "button[data-action]"
-            );
-
-
-        if(!button){
-            return;
-        }
-
-
-        const action =
-            button.dataset.action;
-
-
-        const code =
-            button.dataset.code;
-
-
-        if(action === "delete"){
-            deleteItem(code);
-        }
-
-
-        if(action === "edit"){
-            openEdit(code);
-        }
-
-
-        if(action === "in"){
-            openTransaction(
-                "in",
-                code
-            );
-        }
-
-
-        if(action === "out"){
-            openTransaction(
-                "out",
-                code
-            );
-        }
-
-        if(action === "qr"){
-            openQr(code);
-        }
-
-    }
-);
-
-
-/* =====================================================
-   SEARCH
-===================================================== */
-
-$("search")
-.addEventListener(
-    "input",
-    renderTable
-);
-
-
-/* =====================================================
-   DASHBOARD CLICK
-===================================================== */
-
-$("statOK")
-.addEventListener(
-    "click",
-    function(){
-
-        setDashboardFilter("ok");
-
-    }
-);
-
-
-$("statLOW")
-.addEventListener(
-    "click",
-    function(){
-
-        setDashboardFilter("low");
-
-    }
-);
-
-
-$("statHABIS")
-.addEventListener(
-    "click",
-    function(){
-
-        setDashboardFilter("empty");
-
-    }
-);
-
-
-$("statRESTOCK")
-.addEventListener(
-    "click",
-    function(){
-
-        setDashboardFilter("restock");
-
-    }
-);
-
-
-$("clearFilter")
-.addEventListener(
-    "click",
-    function(){
-
-        setDashboardFilter("");
-
-    }
-);
-
-
-/* =====================================================
-   MENU
-===================================================== */
-
-$("menuButton")
-.addEventListener(
-    "click",
-    function(){
-
-        $("drawer")
-            .classList.toggle("open");
-
-        $("overlay")
-            .classList.toggle("show");
-
-    }
-);
-
-
-$("overlay")
-.addEventListener(
-    "click",
-    function(){
-
-        $("drawer")
-            .classList.remove("open");
-
-        $("overlay")
-            .classList.remove("show");
-
-    }
-);
-
-
-/* =====================================================
-   MENU ITEMS
-===================================================== */
-
-document
-.querySelectorAll(".menu-item")
-.forEach(
-    function(button){
-
-        button.addEventListener(
-            "click",
-            function(){
-
-                const menu =
-                    this.dataset.menu;
-
-
-                $("drawer")
-                    .classList.remove("open");
-
-                $("overlay")
-                    .classList.remove("show");
-
-
-                if(menu === "data"){
-
-                    window.scrollTo({
-                        top:0,
-                        behavior:"smooth"
-                    });
-
-                }
-
-
-                if(menu === "add"){
-
-                    openAdd();
-
-                }
-
-
-                if(menu === "import"){
-
-                    openModal(
-                        "importModal"
-                    );
-
-                }
-
-
-                if(menu === "export"){
-
-                    exportExcel();
-
-                }
-
-
-                if(menu === "downloadAllQR"){
-
-                    downloadAllQR();
-
-                }
-
-
-                if(menu === "in"){
-
-                    openTransaction("in");
-
-                }
-
-
-                if(menu === "out"){
-
-                    openTransaction("out");
-
-                }
-
-
-                if(menu === "history"){
-
-                    $("historyContent")
-                        .innerHTML =
-                        "Pilih sparepart.";
-
-                    openModal(
-                        "historyModal"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-);
-
-
-/* =====================================================
-   MODAL BUTTONS
-===================================================== */
-
-$("cancelItem")
-.addEventListener(
-    "click",
-    function(){
-        closeModal("itemModal");
-    }
-);
-
-
-$("cancelTransaction")
-.addEventListener(
-    "click",
-    function(){
-        closeModal("transactionModal");
-    }
-);
-
-
-$("cancelImport")
-.addEventListener(
-    "click",
-    function(){
-        closeModal("importModal");
-    }
-);
-
-
-$("cancelHistory")
-.addEventListener(
-    "click",
-    function(){
-        closeModal("historyModal");
-    }
-);
-
-
-$("saveItem")
-.addEventListener(
-    "click",
-    saveItem
-);
-
-
-$("saveTransaction")
-.addEventListener(
-    "click",
-    saveTransaction
-);
-
-
-$("transactionCode")
-.addEventListener(
-    "change",
-    updateAvailableStock
-);
-
-
-$("historyCode")
-.addEventListener(
-    "change",
-    loadHistory
-);
-
-
-/* =====================================================
-   SEARCH QR BUTTON
-===================================================== */
-
-$("searchScanQrButton")
-.addEventListener(
-    "click",
-    function(){
-
-        startSearchQrScanner();
-
-    }
-);
-
-
-$("cancelSearchScan")
-.addEventListener(
-    "click",
-    function(){
-
-        closeSearchQrModal();
-
-    }
-);
-
-
-$("searchScanModal")
-.addEventListener(
-    "click",
-    function(event){
-
-        if(event.target === $("searchScanModal")){
-
-            closeSearchQrModal();
-
-        }
-
-    }
-);
-
-
-/* =====================================================
-   QR BUTTONS
-===================================================== */
-
-$("cancelQr").addEventListener("click",function(){
-    closeModal("qrModal");
-});
-
-$("printQr").addEventListener("click",printQr);
-
-$("cancelScan").addEventListener("click",function(){
-    stopQrScanner();
-    closeModal("scanModal");
-});
-
-/* =====================================================
-   CLOSE MODAL OUTSIDE
-===================================================== */
-
-document
-.querySelectorAll(".modal")
-.forEach(
-    function(modal){
-
-        modal.addEventListener(
-            "click",
-            function(event){
-
-                if(
-                    event.target === modal
-                ){
-
-                    if(modal.id === "scanModal"){
-                        stopQrScanner();
-                    }
-
-                    modal.classList.remove(
-                        "show"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-);
-
-
-/* =====================================================
-   START
-===================================================== */
-
-loadItems();
-
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
 /* =========================================================
-   DOWNLOAD SEMUA QR - PDF A4
+   PASSWORD
 ========================================================= */
+const PASSWORD = "ziboneva";
+const DELETE_PASSWORD = "ziboneva";
 
-function qrPdfSleep(ms){
-    return new Promise(function(resolve){
-        setTimeout(resolve,ms);
+/* =========================================================
+   STATE
+========================================================= */
+let items = [];
+let editingId = null;
+let transactionType = "in";
+let deleteId = null;
+let unsubscribeItems = null;
+
+/* =========================================================
+   LOGIN
+========================================================= */
+const loginScreen = document.getElementById("loginScreen");
+const app = document.getElementById("app");
+const loginPassword = document.getElementById("loginPassword");
+const loginBtn = document.getElementById("loginBtn");
+const errorBox = document.getElementById("error");
+
+function login(){
+  if(loginPassword.value === PASSWORD){
+    sessionStorage.setItem("stockBarangLogin","1");
+    loginScreen.classList.add("hidden");
+    app.classList.remove("hidden");
+    startData();
+  }else{
+    errorBox.textContent = "Password salah.";
+    loginPassword.value = "";
+  }
+}
+loginBtn.onclick = login;
+loginPassword.addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+
+if(sessionStorage.getItem("stockBarangLogin")==="1"){
+  loginScreen.classList.add("hidden");
+  app.classList.remove("hidden");
+  startData();
+}
+
+/* =========================================================
+   FIRESTORE
+========================================================= */
+function startData(){
+  if(unsubscribeItems) unsubscribeItems();
+  unsubscribeItems = db.collection("barang").orderBy("kode").onSnapshot(
+    snap=>{
+      items = snap.docs.map(d=>({id:d.id,...d.data()}));
+      render();
+    },
+    err=>{
+      console.error(err);
+      showToast("Gagal membaca database. Cek Firestore Rules.",true);
+    }
+  );
+}
+
+function render(filterType=""){
+  const q = document.getElementById("search").value.toLowerCase().trim();
+  let list = items.filter(x =>
+    String(x.kode||"").toLowerCase().includes(q) ||
+    String(x.nama||"").toLowerCase().includes(q) ||
+    String(x.lokasi||"").toLowerCase().includes(q)
+  );
+
+  if(filterType==="ok") list=list.filter(x=>Number(x.stock)>Number(x.minimal_stock));
+  if(filterType==="low") list=list.filter(x=>Number(x.stock)>0 && Number(x.stock)<=Number(x.minimal_stock));
+  if(filterType==="empty") list=list.filter(x=>Number(x.stock)<=0);
+  if(filterType==="restock") list=list.filter(x=>Number(x.stock)<=Number(x.minimal_stock));
+
+  let ok=0,low=0,empty=0,restock=0;
+  items.forEach(x=>{
+    const s=Number(x.stock)||0, m=Number(x.minimal_stock)||0;
+    if(s>m) ok++;
+    if(s>0 && s<=m) low++;
+    if(s<=0) empty++;
+    if(s<=m) restock++;
+  });
+  document.getElementById("okCount").textContent=ok;
+  document.getElementById("lowCount").textContent=low;
+  document.getElementById("emptyCount").textContent=empty;
+  document.getElementById("restockCount").textContent=restock;
+
+  const body=document.getElementById("stockBody");
+  if(!list.length){
+    body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px">Tidak ada data.</td></tr>';
+    return;
+  }
+
+  body.innerHTML=list.map(x=>{
+    const s=Number(x.stock)||0,m=Number(x.minimal_stock)||0;
+    let status="",cls="";
+    if(s<=0){status="HABIS";cls="empty-text"}
+    else if(s<=m){status="LOW";cls="low-text"}
+    else{status="OK";cls="ok"}
+    return `<tr>
+      <td>${esc(x.kode)}</td>
+      <td>${esc(x.nama)}</td>
+      <td>${esc(x.lokasi)}</td>
+      <td><b>${s}</b></td>
+      <td>${m}</td>
+      <td class="${cls}">${status}</td>
+      <td><div class="actions">
+        <button class="btn green" onclick="openTransaction('in','${x.id}')">IN</button>
+        <button class="btn orange" onclick="openTransaction('out','${x.id}')">OUT</button>
+        <button class="btn gray" onclick="editItem('${x.id}')">Edit</button>
+        <button class="btn red" onclick="askDelete('${x.id}')">Hapus</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+document.getElementById("search").addEventListener("input",()=>render());
+
+document.getElementById("statOK").onclick=()=>render("ok");
+document.getElementById("statLOW").onclick=()=>render("low");
+document.getElementById("statEMPTY").onclick=()=>render("empty");
+document.getElementById("statRESTOCK").onclick=()=>render("restock");
+
+/* =========================================================
+   ITEM
+========================================================= */
+function openItem(){
+  editingId=null;
+  document.getElementById("itemTitle").textContent="Tambah Sparepart";
+  ["code","name","location"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("stock").value=0;
+  document.getElementById("minStock").value=0;
+  document.getElementById("itemModal").classList.add("show");
+}
+
+function editItem(id){
+  const x=items.find(i=>i.id===id); if(!x)return;
+  editingId=id;
+  document.getElementById("itemTitle").textContent="Edit Sparepart";
+  document.getElementById("code").value=x.kode||"";
+  document.getElementById("name").value=x.nama||"";
+  document.getElementById("location").value=x.lokasi||"";
+  document.getElementById("stock").value=Number(x.stock)||0;
+  document.getElementById("minStock").value=Number(x.minimal_stock)||0;
+  document.getElementById("itemModal").classList.add("show");
+}
+
+document.getElementById("saveItem").onclick=async()=>{
+  const kode=document.getElementById("code").value.trim();
+  const nama=document.getElementById("name").value.trim();
+  const lokasi=document.getElementById("location").value.trim();
+  const stock=Number(document.getElementById("stock").value);
+  const minimal_stock=Number(document.getElementById("minStock").value);
+
+  if(!kode||!nama){showToast("Kode dan nama wajib diisi.",true);return}
+  if(stock<0||minimal_stock<0){showToast("Stock tidak boleh negatif.",true);return}
+
+  try{
+    const data={kode,nama,lokasi,stock,minimal_stock,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(editingId){
+      await db.collection("barang").doc(editingId).update(data);
+      showToast("Data berhasil diperbarui.");
+    }else{
+      const exists=items.some(x=>String(x.kode).toLowerCase()===kode.toLowerCase());
+      if(exists){showToast("Kode sparepart sudah ada.",true);return}
+      data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("barang").add(data);
+      showToast("Sparepart berhasil ditambahkan.");
+    }
+    closeModal("itemModal");
+  }catch(e){console.error(e);showToast("Gagal menyimpan data.",true)}
+};
+
+/* =========================================================
+   DELETE
+========================================================= */
+function askDelete(id){
+  deleteId=id;
+  document.getElementById("deletePassword").value="";
+  document.getElementById("deleteModal").classList.add("show");
+  setTimeout(()=>document.getElementById("deletePassword").focus(),100);
+}
+
+document.getElementById("confirmDelete").onclick=async()=>{
+  if(document.getElementById("deletePassword").value!==DELETE_PASSWORD){
+    showToast("Password hapus salah.",true);return;
+  }
+  try{
+    const x=items.find(i=>i.id===deleteId);
+    await db.collection("barang").doc(deleteId).delete();
+    await addHistory({kode:x?.kode||"",jenis:"HAPUS",jumlah:0,operator:"Admin",keterangan:"Hapus data sparepart"});
+    closeModal("deleteModal");
+    showToast("Barang berhasil dihapus.");
+  }catch(e){console.error(e);showToast("Gagal menghapus barang.",true)}
+};
+
+/* =========================================================
+   TRANSACTION
+========================================================= */
+function openTransaction(type,id){
+  transactionType=type;
+  document.getElementById("transactionTitle").textContent=type==="in"?"Barang Masuk":"Barang Keluar";
+  const sel=document.getElementById("transactionItem");
+  sel.innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.kode)} - ${esc(x.nama)} (Stock: ${Number(x.stock)||0})</option>`).join("");
+  if(id)sel.value=id;
+  document.getElementById("transactionQty").value=1;
+  document.getElementById("operator").value="";
+  document.getElementById("note").value="";
+  document.getElementById("transactionModal").classList.add("show");
+}
+
+document.getElementById("saveTransaction").onclick=async()=>{
+  const id=document.getElementById("transactionItem").value;
+  const qty=Number(document.getElementById("transactionQty").value);
+  const operator=document.getElementById("operator").value.trim();
+  const note=document.getElementById("note").value.trim();
+  const x=items.find(i=>i.id===id);
+  if(!x||qty<=0){showToast("Data transaksi tidak valid.",true);return}
+  if(!operator){showToast("Nama operator wajib diisi.",true);return}
+
+  const oldStock=Number(x.stock)||0;
+  const newStock=transactionType==="in"?oldStock+qty:oldStock-qty;
+  if(transactionType==="out" && newStock<0){showToast("Stock tidak mencukupi.",true);return}
+
+  try{
+    await db.collection("barang").doc(id).update({
+      stock:newStock,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-}
-
-function setQrPdfProgress(text){
-    const el = document.getElementById("qrPdfProgressText");
-    if(el) el.textContent = text;
-}
-
-async function createAllQrCanvas(code){
-
-    const box = document.getElementById("allQrGenerator");
-
-    box.innerHTML = "";
-
-    new QRCode(box,{
-        text:String(code),
-        width:320,
-        height:320,
-        colorDark:"#000000",
-        colorLight:"#ffffff",
-        correctLevel:QRCode.CorrectLevel.H
+    await addHistory({
+      kode:x.kode||"",
+      jenis:transactionType==="in"?"MASUK":"KELUAR",
+      jumlah:qty,
+      operator,
+      keterangan:note
     });
+    closeModal("transactionModal");
+    showToast("Transaksi berhasil disimpan.");
+  }catch(e){console.error(e);showToast("Gagal menyimpan transaksi.",true)}
+};
 
-    await qrPdfSleep(100);
-
-    const canvas = box.querySelector("canvas");
-
-    if(canvas){
-        return canvas;
-    }
-
-    const img = box.querySelector("img");
-
-    if(img){
-
-        const canvas2 = document.createElement("canvas");
-
-        canvas2.width = 320;
-        canvas2.height = 320;
-
-        const ctx = canvas2.getContext("2d");
-
-        await new Promise(function(resolve){
-
-            if(img.complete){
-
-                ctx.drawImage(
-                    img,
-                    0,
-                    0,
-                    320,
-                    320
-                );
-
-                resolve();
-
-            }
-            else{
-
-                img.onload=function(){
-
-                    ctx.drawImage(
-                        img,
-                        0,
-                        0,
-                        320,
-                        320
-                    );
-
-                    resolve();
-
-                };
-
-            }
-
-        });
-
-        return canvas2;
-    }
-
-    throw new Error("QR Code gagal dibuat.");
+async function addHistory(data){
+  await db.collection("history").add({
+    ...data,
+    waktu:firebase.firestore.FieldValue.serverTimestamp()
+  });
 }
 
-
-async function downloadAllQR(){
-
-    if(typeof items === "undefined" || items.length===0){
-
-        showMessage(
-            "Tidak ada data sparepart.",
-            "error"
-        );
-
-        return;
+/* =========================================================
+   HISTORY
+========================================================= */
+async function showHistory(){
+  const body=document.getElementById("historyBody");
+  body.innerHTML='<tr><td colspan="6" style="text-align:center">Memuat...</td></tr>';
+  document.getElementById("historyModal").classList.add("show");
+  try{
+    const snap=await db.collection("history").orderBy("waktu","desc").limit(200).get();
+    if(snap.empty){
+      body.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">Belum ada transaksi.</td></tr>';
+      return;
     }
-
-    if(typeof QRCode==="undefined"){
-
-        showMessage(
-            "Library QR Code belum termuat. Refresh halaman.",
-            "error"
-        );
-
-        return;
-    }
-
-    if(
-        !window.jspdf ||
-        !window.jspdf.jsPDF
-    ){
-
-        showMessage(
-            "Library PDF belum termuat. Refresh halaman.",
-            "error"
-        );
-
-        return;
-    }
-
-    const progress =
-        document.getElementById("qrPdfProgress");
-
-    if(!progress){
-
-        showMessage(
-            "Komponen PDF belum siap. Silakan refresh halaman.",
-            "error"
-        );
-
-        return;
-
-    }
-
-    progress.classList.add("show");
-
-    setQrPdfProgress(
-        "Menyiapkan " +
-        items.length +
-        " QR Code..."
-    );
-
-    try{
-
-        const jsPDF =
-            window.jspdf.jsPDF;
-
-        const pdf =
-            new jsPDF({
-                orientation:"portrait",
-                unit:"mm",
-                format:"a4"
-            });
-
-        const pageWidth=210;
-        const pageHeight=297;
-
-        const margin=8;
-        const columns=3;
-        const rows=4;
-        const gap=3;
-
-        const cellWidth =
-            (
-                pageWidth -
-                margin*2 -
-                gap*(columns-1)
-            ) / columns;
-
-        const cellHeight =
-            (
-                pageHeight -
-                margin*2 -
-                gap*(rows-1)
-            ) / rows;
-
-        const qrSize=43;
-
-        for(
-            let i=0;
-            i<items.length;
-            i++
-        ){
-
-            const item=items[i];
-
-            setQrPdfProgress(
-                "Membuat QR " +
-                (i+1) +
-                " dari " +
-                items.length
-            );
-
-            const canvas =
-                await createAllQrCanvas(
-                    item.code
-                );
-
-            if(
-                i>0 &&
-                i%(columns*rows)===0
-            ){
-
-                pdf.addPage();
-
-            }
-
-            const pos =
-                i%(columns*rows);
-
-            const col =
-                pos%columns;
-
-            const row =
-                Math.floor(pos/columns);
-
-            const x =
-                margin +
-                col*(cellWidth+gap);
-
-            const y =
-                margin +
-                row*(cellHeight+gap);
-
-            pdf.setDrawColor(
-                210,214,220
-            );
-
-            pdf.setLineWidth(.3);
-
-            pdf.roundedRect(
-                x,
-                y,
-                cellWidth,
-                cellHeight,
-                2,
-                2
-            );
-
-            const qrX =
-                x+(cellWidth-qrSize)/2;
-
-            pdf.addImage(
-                canvas.toDataURL("image/png"),
-                "PNG",
-                qrX,
-                y+5,
-                qrSize,
-                qrSize
-            );
-
-            pdf.setTextColor(
-                20,30,45
-            );
-
-            pdf.setFont(
-                "helvetica",
-                "bold"
-            );
-
-            pdf.setFontSize(12);
-
-            pdf.text(
-                String(item.code),
-                x+cellWidth/2,
-                y+53,
-                {align:"center"}
-            );
-
-            pdf.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            pdf.setFontSize(8);
-
-            const nameLines =
-                pdf.splitTextToSize(
-                    String(item.name||""),
-                    cellWidth-8
-                );
-
-            pdf.text(
-                nameLines.slice(0,2),
-                x+4,
-                y+59
-            );
-
-            if(item.lokasi){
-
-                pdf.setFontSize(7);
-
-                pdf.setTextColor(
-                    100,116,139
-                );
-
-                const lokasiLines =
-                    pdf.splitTextToSize(
-                        "Lokasi: "+String(item.lokasi),
-                        cellWidth-8
-                    );
-
-                pdf.text(
-                    lokasiLines.slice(0,2),
-                    x+4,
-                    y+68
-                );
-
-            }
-
-        }
-
-        setQrPdfProgress(
-            "Menyimpan PDF..."
-        );
-
-        pdf.save(
-            "QR_Code_Semua_Sparepart.pdf"
-        );
-
-        progress.classList.remove("show");
-
-        showMessage(
-            items.length +
-            " QR Code berhasil dibuat."
-        );
-
-    }
-    catch(error){
-
-        console.error(
-            "DOWNLOAD ALL QR ERROR:",
-            error
-        );
-
-        progress.classList.remove("show");
-
-        showMessage(
-            "Gagal membuat PDF: "+
-            error.message,
-            "error"
-        );
-
-    }
-
+    body.innerHTML=snap.docs.map(d=>{
+      const x=d.data();
+      const t=x.waktu?.toDate?x.waktu.toDate().toLocaleString("id-ID"):"-";
+      return `<tr><td>${esc(t)}</td><td>${esc(x.kode||"")}</td><td>${esc(x.jenis||"")}</td><td>${Number(x.jumlah)||0}</td><td>${esc(x.operator||"")}</td><td>${esc(x.keterangan||"")}</td></tr>`;
+    }).join("");
+  }catch(e){console.error(e);body.innerHTML='<tr><td colspan="6">Gagal membaca history.</td></tr>'}
 }
 
+/* =========================================================
+   EXPORT
+========================================================= */
+function exportExcel(){
+  if(!items.length){showToast("Belum ada data.",true);return}
+  const rows=items.map(x=>({
+    Kode:x.kode||"",
+    Nama:x.nama||"",
+    Lokasi:x.lokasi||"",
+    Stock:Number(x.stock)||0,
+    Minimal_Stock:Number(x.minimal_stock)||0,
+    Status:(Number(x.stock)||0)<=0?"HABIS":(Number(x.stock)||0)<=(Number(x.minimal_stock)||0)?"LOW":"OK"
+  }));
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Stock Barang");
+  XLSX.writeFile(wb,"Stock_Barang.xlsx");
+}
 
+/* =========================================================
+   MENU
+========================================================= */
+document.getElementById("menuBtn").onclick=()=>openDrawer();
+document.getElementById("overlay").onclick=()=>closeDrawer();
 
+document.querySelectorAll(".menu-item").forEach(b=>{
+  b.onclick=()=>{
+    const a=b.dataset.action;
+    closeDrawer();
+    if(a==="add")openItem();
+    if(a==="in")openTransaction("in");
+    if(a==="out")openTransaction("out");
+    if(a==="history")showHistory();
+    if(a==="export")exportExcel();
+    if(a==="logout"){
+      sessionStorage.removeItem("stockBarangLogin");
+      location.reload();
+    }
+  };
+});
+
+function openDrawer(){document.getElementById("drawer").classList.add("open");document.getElementById("overlay").classList.add("show")}
+function closeDrawer(){document.getElementById("drawer").classList.remove("open");document.getElementById("overlay").classList.remove("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function showToast(msg,err=false){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.className="toast show"+(err?" err":"");
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>t.classList.remove("show"),3000);
+}
+function esc(v){
+  return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
 </script>
-
 </body>
-
 </html>
