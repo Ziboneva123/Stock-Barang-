@@ -2758,30 +2758,140 @@ document.getElementById(
 
 };
 
-document.getElementById("downloadQr").onclick = () => {
+document.getElementById("downloadQr").onclick = async () => {
 
     if(!currentQrItem) return;
 
     const canvas = document.querySelector("#qrCode canvas");
     const img = document.querySelector("#qrCode img");
 
-    const dataUrl = canvas
+    const qrDataUrl = canvas
         ? canvas.toDataURL("image/png")
         : (img ? img.src : "");
 
-    if(!dataUrl){
+    if(!qrDataUrl){
         showMessage("QR belum siap.", "error");
         return;
     }
 
-    const a = document.createElement("a");
-    a.href = dataUrl;
-    a.download = "QR_" + currentQrItem.kode + ".png";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const qrImage = new Image();
 
-    showMessage("QR berhasil didownload.", "ok");
+    qrImage.onload = () => {
+
+        const padding = 40;
+        const titleHeight = 55;
+        const infoHeight = 125;
+
+        const outCanvas =
+            document.createElement("canvas");
+
+        outCanvas.width =
+            qrImage.width + padding * 2;
+
+        outCanvas.height =
+            qrImage.height +
+            padding * 2 +
+            titleHeight +
+            infoHeight;
+
+        const ctx =
+            outCanvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(
+            0,
+            0,
+            outCanvas.width,
+            outCanvas.height
+        );
+
+        ctx.textAlign = "center";
+
+        // Judul
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 32px Arial";
+
+        ctx.fillText(
+            "STOCK BARANG",
+            outCanvas.width / 2,
+            38
+        );
+
+        // QR
+        ctx.drawImage(
+            qrImage,
+            padding,
+            titleHeight,
+            qrImage.width,
+            qrImage.height
+        );
+
+        // Informasi barang
+        const centerX =
+            outCanvas.width / 2;
+
+        const infoY =
+            titleHeight +
+            qrImage.height +
+            padding +
+            28;
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 22px Arial";
+
+        ctx.fillText(
+            "Kode : " + currentQrItem.kode,
+            centerX,
+            infoY
+        );
+
+        ctx.font = "20px Arial";
+
+        ctx.fillText(
+            "Nama : " + currentQrItem.nama,
+            centerX,
+            infoY + 32
+        );
+
+        ctx.fillText(
+            "Lokasi : " + currentQrItem.lokasi,
+            centerX,
+            infoY + 64
+        );
+
+        outCanvas.toBlob(blob => {
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const a =
+                document.createElement("a");
+
+            a.href = url;
+
+            a.download =
+                "QR_" +
+                currentQrItem.kode +
+                ".png";
+
+            document.body.appendChild(a);
+
+            a.click();
+
+            a.remove();
+
+            URL.revokeObjectURL(url);
+
+            showMessage(
+                "QR + informasi barang berhasil didownload.",
+                "ok"
+            );
+
+        }, "image/png");
+
+    };
+
+    qrImage.src = qrDataUrl;
 };
 
 
@@ -3225,11 +3335,15 @@ async function downloadAllQR(){
 
     const zip = new JSZip();
 
-    showMessage("Membuat QR " + items.length + " barang...", "ok");
+    showMessage(
+        "Membuat QR " + items.length + " barang...",
+        "ok"
+    );
 
     for(const item of items){
 
-        const holder = document.createElement("div");
+        const holder =
+            document.createElement("div");
 
         holder.style.position = "fixed";
         holder.style.left = "-99999px";
@@ -3237,6 +3351,7 @@ async function downloadAllQR(){
         document.body.appendChild(holder);
 
         new QRCode(holder, {
+
             text:
                 window.location.origin +
                 window.location.pathname +
@@ -3245,40 +3360,159 @@ async function downloadAllQR(){
 
             width:300,
             height:300,
-            correctLevel:QRCode.CorrectLevel.H
+
+            correctLevel:
+                QRCode.CorrectLevel.H
+
         });
 
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(
+            resolve => setTimeout(resolve, 100)
+        );
 
-        const canvas = holder.querySelector("canvas");
+        const qrCanvas =
+            holder.querySelector("canvas");
 
-        if(canvas){
+        if(qrCanvas){
 
-            const blob = await new Promise(resolve =>
-                canvas.toBlob(resolve, "image/png")
+            const qrDataUrl =
+                qrCanvas.toDataURL("image/png");
+
+            const qrImage =
+                new Image();
+
+            await new Promise(resolve => {
+
+                qrImage.onload = resolve;
+                qrImage.src = qrDataUrl;
+
+            });
+
+            const padding = 40;
+            const titleHeight = 55;
+            const infoHeight = 125;
+
+            const outCanvas =
+                document.createElement("canvas");
+
+            outCanvas.width =
+                qrImage.width +
+                padding * 2;
+
+            outCanvas.height =
+                qrImage.height +
+                padding * 2 +
+                titleHeight +
+                infoHeight;
+
+            const ctx =
+                outCanvas.getContext("2d");
+
+            ctx.fillStyle = "#ffffff";
+
+            ctx.fillRect(
+                0,
+                0,
+                outCanvas.width,
+                outCanvas.height
             );
 
-            zip.file("QR_" + item.kode + ".png", blob);
+            const centerX =
+                outCanvas.width / 2;
+
+            ctx.textAlign = "center";
+
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 32px Arial";
+
+            ctx.fillText(
+                "STOCK BARANG",
+                centerX,
+                38
+            );
+
+            ctx.drawImage(
+                qrImage,
+                padding,
+                titleHeight,
+                qrImage.width,
+                qrImage.height
+            );
+
+            const infoY =
+                titleHeight +
+                qrImage.height +
+                padding +
+                28;
+
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 22px Arial";
+
+            ctx.fillText(
+                "Kode : " + item.kode,
+                centerX,
+                infoY
+            );
+
+            ctx.font = "20px Arial";
+
+            ctx.fillText(
+                "Nama : " + item.nama,
+                centerX,
+                infoY + 32
+            );
+
+            ctx.fillText(
+                "Lokasi : " + item.lokasi,
+                centerX,
+                infoY + 64
+            );
+
+            const blob =
+                await new Promise(resolve =>
+                    outCanvas.toBlob(
+                        resolve,
+                        "image/png"
+                    )
+                );
+
+            zip.file(
+                "QR_" + item.kode + ".png",
+                blob
+            );
         }
 
         holder.remove();
     }
 
-    const blob = await zip.generateAsync({type:"blob"});
-    const url = URL.createObjectURL(blob);
+    const zipBlob =
+        await zip.generateAsync({
+            type:"blob"
+        });
 
-    const a = document.createElement("a");
+    const url =
+        URL.createObjectURL(zipBlob);
+
+    const a =
+        document.createElement("a");
 
     a.href = url;
-    a.download = "QR_Stock_Barang.zip";
+
+    a.download =
+        "QR_Stock_Barang.zip";
 
     document.body.appendChild(a);
+
     a.click();
+
     a.remove();
 
     URL.revokeObjectURL(url);
 
-    showMessage("Semua QR berhasil didownload.", "ok");
+    showMessage(
+        "Semua QR + informasi barang berhasil didownload.",
+        "ok"
+    );
 }
 
 
