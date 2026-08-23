@@ -661,300 +661,6 @@ td{
     margin:auto;
 }
 
-
-/* =====================================================
-   EXCEL EXPORT / IMPORT
-===================================================== */
-
-function exportExcel(){
-
-    if(!items.length){
-        showMessage("Tidak ada data barang untuk diekspor.", "error");
-        return;
-    }
-
-    const data = items.map(item => ({
-        "Kode": item.kode,
-        "Nama": item.nama,
-        "Lokasi": item.lokasi,
-        "Stock": item.stock,
-        "Minimal Stock": item.minimal_stock,
-        "Status": getStatus(item).text
-    }));
-
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(wb, ws, "Stock Barang");
-
-    const now = new Date();
-    const stamp =
-        now.getFullYear() +
-        String(now.getMonth()+1).padStart(2,"0") +
-        String(now.getDate()).padStart(2,"0");
-
-    XLSX.writeFile(wb, "Stock_Barang_" + stamp + ".xlsx");
-
-    showMessage("Data berhasil diekspor ke Excel.", "ok");
-}
-
-
-document.getElementById("excelFileInput").addEventListener(
-    "change",
-    async function(){
-
-        const file = this.files[0];
-
-        if(!file) return;
-
-        try{
-
-            const buffer = await file.arrayBuffer();
-
-            const workbook =
-                XLSX.read(buffer, {type:"array"});
-
-            const sheetName =
-                workbook.SheetNames[0];
-
-            const sheet =
-                workbook.Sheets[sheetName];
-
-            const rows =
-                XLSX.utils.sheet_to_json(sheet, {
-                    defval:""
-                });
-
-            if(!rows.length){
-                showMessage("File Excel kosong.", "error");
-                this.value = "";
-                return;
-            }
-
-            let success = 0;
-            let skipped = 0;
-
-            for(const row of rows){
-
-                const kode = String(
-                    row["Kode"] ??
-                    row["kode"] ??
-                    row["Kode Barang"] ??
-                    ""
-                ).trim();
-
-                const nama = String(
-                    row["Nama"] ??
-                    row["nama"] ??
-                    row["Nama Barang"] ??
-                    ""
-                ).trim();
-
-                const lokasi = String(
-                    row["Lokasi"] ??
-                    row["lokasi"] ??
-                    ""
-                ).trim();
-
-                const stock = Number(
-                    row["Stock"] ??
-                    row["stock"] ??
-                    0
-                );
-
-                const minimal_stock = Number(
-                    row["Minimal Stock"] ??
-                    row["minimal_stock"] ??
-                    row["Min. Stock"] ??
-                    0
-                );
-
-                if(
-                    !kode ||
-                    !nama ||
-                    !lokasi ||
-                    !Number.isFinite(stock) ||
-                    !Number.isFinite(minimal_stock)
-                ){
-                    skipped++;
-                    continue;
-                }
-
-                await db.collection("barang")
-                    .doc(kode)
-                    .set({
-                        kode,
-                        nama,
-                        lokasi,
-                        stock: Math.max(0, stock),
-                        minimal_stock: Math.max(0, minimal_stock)
-                    }, {merge:true});
-
-                success++;
-            }
-
-            showMessage(
-                "Impor selesai: " + success +
-                " data masuk" +
-                (skipped ? ", " + skipped + " data dilewati." : "."),
-                "ok"
-            );
-
-        }
-        catch(error){
-
-            console.error(error);
-
-            showMessage(
-                "Gagal membaca/import Excel.",
-                "error"
-            );
-
-        }
-
-        this.value = "";
-    }
-);
-
-
-/* =====================================================
-   DOWNLOAD SEMUA QR
-===================================================== */
-
-async function downloadAllQR(){
-
-    if(!items.length){
-        showMessage("Belum ada data barang.", "error");
-        return;
-    }
-
-    const zip = new JSZip();
-
-    showMessage(
-        "Membuat " + items.length + " QR...",
-        "ok"
-    );
-
-    for(const item of items){
-
-        const holder = document.createElement("div");
-
-        holder.style.position = "fixed";
-        holder.style.left = "-99999px";
-
-        document.body.appendChild(holder);
-
-        new QRCode(holder, {
-            text:
-                window.location.origin +
-                window.location.pathname +
-                "?barang=" +
-                encodeURIComponent(item.kode),
-
-            width:300,
-            height:300,
-
-            correctLevel:
-                QRCode.CorrectLevel.H
-        });
-
-        await new Promise(
-            resolve => setTimeout(resolve, 80)
-        );
-
-        const canvas =
-            holder.querySelector("canvas");
-
-        if(canvas){
-
-            const blob =
-                await new Promise(
-                    resolve =>
-                        canvas.toBlob(
-                            resolve,
-                            "image/png"
-                        )
-                );
-
-            zip.file(
-                "QR_" + item.kode + ".png",
-                blob
-            );
-        }
-
-        holder.remove();
-    }
-
-    const zipBlob =
-        await zip.generateAsync({
-            type:"blob"
-        });
-
-    const url =
-        URL.createObjectURL(zipBlob);
-
-    const a =
-        document.createElement("a");
-
-    a.href = url;
-    a.download = "QR_Stock_Barang.zip";
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    URL.revokeObjectURL(url);
-
-    showMessage(
-        "Semua QR berhasil didownload.",
-        "ok"
-    );
-}
-
-
-/* =====================================================
-   AUTO OPEN BARANG DARI QR
-===================================================== */
-
-function openItemFromUrl(){
-
-    const params =
-        new URLSearchParams(window.location.search);
-
-    const kode =
-        params.get("barang");
-
-    if(!kode) return;
-
-    const timer =
-        setInterval(() => {
-
-            const item =
-                items.find(
-                    x => x.kode === kode
-                );
-
-            if(!item) return;
-
-            clearInterval(timer);
-
-            search.value = kode;
-            currentFilter = "all";
-            render();
-
-            showMessage(
-                "Barang ditemukan: " + item.nama,
-                "ok"
-            );
-
-        }, 300);
-
-    setTimeout(
-        () => clearInterval(timer),
-        10000
-    );
-}
-
 /* =====================================================
    MESSAGE
 ===================================================== */
@@ -1161,19 +867,9 @@ footer{
     <button class="menu-item" data-action="history">
         History Transaksi
     </button>
-
-    <button class="menu-item" data-action="export">
-        Ekspor ke Excel
-    </button>
-
-    <button class="menu-item" data-action="import">
-        Impor dari Excel
-    </button>
-
-    <button class="menu-item" data-action="qr-download">
-        Download QR Code
-    </button>
-
+    <button class="menu-item" data-action="export">Ekspor ke Excel</button>
+    <button class="menu-item" data-action="import">Impor dari Excel</button>
+    <button class="menu-item" data-action="qr-download">Download QR Code</button>
     <input id="excelFileInput" type="file" accept=".xlsx,.xls" style="display:none">
 
 
@@ -1541,13 +1237,7 @@ footer{
 
 <div class="modal-actions">
 
-<button
-    class="btn-primary"
-    id="downloadQr">
-
-    Download QR
-
-</button>
+<button class="btn-primary" id="downloadQr">Download QR</button>
 
 <button
     class="btn-light"
@@ -1744,11 +1434,9 @@ const db =
    PASSWORD
 ===================================================== */
 
-const LOGIN_PASSWORD =
-    "1234";
+const LOGIN_PASSWORD = "1234";
 
-const DELETE_PASSWORD =
-    "1234";
+const DELETE_PASSWORD = "1234";
 
 
 /* =====================================================
@@ -3011,7 +2699,6 @@ function(id){
 
     currentQrItem = item;
 
-
     const qr =
         document.getElementById(
             "qrCode"
@@ -3024,7 +2711,11 @@ function(id){
         qr,
         {
 
-            text:window.location.origin + window.location.pathname + "?barang=" + encodeURIComponent(item.kode),
+            text:
+                window.location.origin +
+                window.location.pathname +
+                "?barang=" +
+                encodeURIComponent(item.kode),
 
             width:220,
 
@@ -3074,14 +2765,9 @@ document.getElementById("downloadQr").onclick = () => {
     const canvas = document.querySelector("#qrCode canvas");
     const img = document.querySelector("#qrCode img");
 
-    let dataUrl = "";
-
-    if(canvas){
-        dataUrl = canvas.toDataURL("image/png");
-    }
-    else if(img){
-        dataUrl = img.src;
-    }
+    const dataUrl = canvas
+        ? canvas.toDataURL("image/png")
+        : (img ? img.src : "");
 
     if(!dataUrl){
         showMessage("QR belum siap.", "error");
@@ -3403,6 +3089,228 @@ document.getElementById(
 
 };
 
+
+
+/* =====================================================
+   EXCEL EXPORT / IMPORT
+===================================================== */
+
+function exportExcel(){
+
+    if(!items.length){
+        showMessage("Tidak ada data barang untuk diekspor.", "error");
+        return;
+    }
+
+    const data = items.map(item => ({
+        "Kode": item.kode,
+        "Nama": item.nama,
+        "Lokasi": item.lokasi,
+        "Stock": item.stock,
+        "Minimal Stock": item.minimal_stock,
+        "Status": getStatus(item).text
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, ws, "Stock Barang");
+    XLSX.writeFile(wb, "Stock_Barang.xlsx");
+
+    showMessage("Data berhasil diekspor ke Excel.", "ok");
+}
+
+
+document.getElementById("excelFileInput").addEventListener(
+    "change",
+    async function(){
+
+        const file = this.files[0];
+
+        if(!file) return;
+
+        try{
+
+            const buffer = await file.arrayBuffer();
+            const workbook = XLSX.read(buffer, {type:"array"});
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+            const rows = XLSX.utils.sheet_to_json(sheet, {defval:""});
+
+            if(!rows.length){
+                showMessage("File Excel kosong.", "error");
+                this.value = "";
+                return;
+            }
+
+            let success = 0;
+            let skipped = 0;
+
+            for(const row of rows){
+
+                const kode = String(
+                    row["Kode"] ?? row["kode"] ?? row["Kode Barang"] ?? ""
+                ).trim();
+
+                const nama = String(
+                    row["Nama"] ?? row["nama"] ?? row["Nama Barang"] ?? ""
+                ).trim();
+
+                const lokasi = String(
+                    row["Lokasi"] ?? row["lokasi"] ?? ""
+                ).trim();
+
+                const stock = Number(
+                    row["Stock"] ?? row["stock"] ?? 0
+                );
+
+                const minimal_stock = Number(
+                    row["Minimal Stock"] ??
+                    row["minimal_stock"] ??
+                    row["Min. Stock"] ??
+                    0
+                );
+
+                if(
+                    !kode ||
+                    !nama ||
+                    !lokasi ||
+                    !Number.isFinite(stock) ||
+                    !Number.isFinite(minimal_stock)
+                ){
+                    skipped++;
+                    continue;
+                }
+
+                await db.collection("barang").doc(kode).set({
+                    kode,
+                    nama,
+                    lokasi,
+                    stock: Math.max(0, stock),
+                    minimal_stock: Math.max(0, minimal_stock)
+                }, {merge:true});
+
+                success++;
+            }
+
+            showMessage(
+                "Impor selesai: " + success +
+                " data masuk" +
+                (skipped ? ", " + skipped + " dilewati." : "."),
+                "ok"
+            );
+
+        }catch(error){
+
+            console.error(error);
+            showMessage("Gagal membaca/import Excel.", "error");
+
+        }
+
+        this.value = "";
+    }
+);
+
+
+/* =====================================================
+   DOWNLOAD SEMUA QR
+===================================================== */
+
+async function downloadAllQR(){
+
+    if(!items.length){
+        showMessage("Belum ada data barang.", "error");
+        return;
+    }
+
+    const zip = new JSZip();
+
+    showMessage("Membuat QR " + items.length + " barang...", "ok");
+
+    for(const item of items){
+
+        const holder = document.createElement("div");
+
+        holder.style.position = "fixed";
+        holder.style.left = "-99999px";
+
+        document.body.appendChild(holder);
+
+        new QRCode(holder, {
+            text:
+                window.location.origin +
+                window.location.pathname +
+                "?barang=" +
+                encodeURIComponent(item.kode),
+
+            width:300,
+            height:300,
+            correctLevel:QRCode.CorrectLevel.H
+        });
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        const canvas = holder.querySelector("canvas");
+
+        if(canvas){
+
+            const blob = await new Promise(resolve =>
+                canvas.toBlob(resolve, "image/png")
+            );
+
+            zip.file("QR_" + item.kode + ".png", blob);
+        }
+
+        holder.remove();
+    }
+
+    const blob = await zip.generateAsync({type:"blob"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "QR_Stock_Barang.zip";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+    showMessage("Semua QR berhasil didownload.", "ok");
+}
+
+
+/* =====================================================
+   OPEN BARANG DARI QR
+===================================================== */
+
+function openItemFromUrl(){
+
+    const kode =
+        new URLSearchParams(window.location.search).get("barang");
+
+    if(!kode) return;
+
+    const timer = setInterval(() => {
+
+        const item = items.find(x => x.kode === kode);
+
+        if(!item) return;
+
+        clearInterval(timer);
+
+        search.value = kode;
+        currentFilter = "all";
+        render();
+
+        showMessage("Barang ditemukan: " + item.nama, "ok");
+
+    }, 300);
+
+    setTimeout(() => clearInterval(timer), 10000);
+}
 
 /* =====================================================
    MESSAGE
